@@ -126,16 +126,16 @@ MediaPipe node indices that we actually care about
 25/26 - knees
 27/28 - ankles
 */
-const TRACKED_NODES = [7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
+//const TRACKED_NODES = [7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
 // smoothed positions
-let smooth = {}
+//let smooth = {}
 
 /** forget the smoothing history, ie when a new video is loaded */
-export function resetPose() {
+export function resetPose(smooth) {
     smooth = {}
 }
 
-export function getNodeInfo(world, { smoothing, mirror, invertDepth }) {
+export function getNodeInfo(world, smooth, { smoothing, mirror, invertDepth }) {
     // get info from controls
     const alpha = 1 - smoothing
     const xMirror = mirror ? -1 : 1
@@ -179,7 +179,7 @@ function aim(jointNode, parentRot, worldDir, restDir) {
     return multiplyMat4(parentRot, rotation)
 }
 // apply pose to the model
-export function applyPose(dancer, mapping, { rotateTorso }) {
+export function applyPose(dancer, smooth, mapping, { rotateTorso }) {
     const { torso, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
 
     // check if the smooth array contains all necessary information

@@ -27,6 +27,7 @@ class PoseCanvas {
         this.video.muted = true
 
         this.pose = {}
+        this.smooth = {}
         this.mirror = true
         this.smoothing = 0.5
         this.invertDepth = false
@@ -57,12 +58,12 @@ class PoseCanvas {
             drawPosePoints(this.ctx, this.pose)
         }
         if (this.dancer) {
-            getNodeInfo(this.pose, {
+            getNodeInfo(this.pose, this.smooth, {
                 mirror: this.mirror,
                 smoothing: this.smoothing,
                 invertDepth: this.invertDepth
             })
-            applyPose(this.dancer, this.pose.mapping, {
+            applyPose(this.dancer, this.smooth, this.pose.mapping, {
                 rotateTorso: this.rotateTorso
             })
         }
