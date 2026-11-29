@@ -60,8 +60,7 @@ onresize()
 const scene = new Scene("glcanvas")
 scene.camera.fov = 0.6
 scene.camera.speed = 20
-scene.camera.move(-25, -1, -22)
-scene.camera.yaw = 0.8
+scene.camera.move(0, 2, -10)
 scene.camera.pitch = 0.1
 //scene.defaultPasses = [/*RayRenderPass.RENDER_PASS_RAY,*/ RENDER_PASS_BASIC]
 
