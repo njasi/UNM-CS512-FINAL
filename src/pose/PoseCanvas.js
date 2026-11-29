@@ -1,7 +1,7 @@
 import { drawPosePoints } from "./utils.js"
 
 class PoseCanvas {
-    constructor(canvasId, getPose = async () => {}) {
+    constructor(canvasId, videoId) {
         this.hiddenCanvas = new OffscreenCanvas(100, 100)
         this.hiddenCtx = this.hiddenCanvas.getContext("2d", {
             willReadFrequently: true
@@ -14,20 +14,26 @@ class PoseCanvas {
         }
         this.ctx = this.canvas.getContext("2d")
 
-        this.video = document.createElement("video")
+        this.video = document.getElementById(videoId)
         this.video.onloadedmetadata = () => {
             this.resizeCanvas(this.video.videoWidth, this.video.videoHeight)
+        }
+        this.video.onloadeddata = () => {
+            this.video.play()
         }
         this.video.autoplay = true
         this.video.muted = true
 
         this.pose = {}
-        this.getPose = getPose
+
+        this.onPose = this.draw.bind(this)
     }
 
     resizeCanvas(width, height) {
         this.width = width
         this.height = height
+        this.video.width = this.width
+        this.video.height = this.height
         this.canvas.width = this.width
         this.canvas.height = this.height
         this.hiddenCanvas.width = this.width
@@ -36,42 +42,25 @@ class PoseCanvas {
         this.ctx.scale(-1, 1)
     }
 
-    async draw() {
-        this._frameTime = Date.now()
-        this.hiddenCtx.drawImage(this.video, 0, 0)
-        this.getPose(this.hiddenCanvas).then((pose) => {
-            if (pose !== undefined) {
-                this.pose = pose
-            }
-        })
-        if (this.pose?.keypoints || this.pose?.[0]?.keypoints) {
-            this.ctx.drawImage(this.hiddenCanvas, 0, 0)
+    draw(pose) {
+        if (pose !== undefined) {
+            this.pose = pose
+        }
+        if (this.pose?.keypoints) {
+            this.ctx.clearRect(0, 0, this.width, this.height)
             drawPosePoints(this.ctx, this.pose)
         }
-        this._frameID = requestAnimationFrame(this.draw.bind(this))
-    }
-
-    start() {
-        this.video.play().then(() => {
-            this.draw()
-        })
-    }
-
-    stop() {
-        cancelAnimationFrame(this._frameID)
-        //this.video.stop()
     }
 }
 
 export class PoseLiveCanvas extends PoseCanvas {
-    constructor(canvasId, srcObject, getPose = async () => {}) {
-        super(canvasId, getPose)
+    constructor(canvasId, videoId, srcObject) {
+        super(canvasId, videoId)
 
         if (!(srcObject instanceof MediaStream)) {
             throw new Error("No MediaStream available.")
         }
         this.setSrcObject(srcObject)
-        this.start()
     }
 
     setSrcObject(srcObject) {
@@ -80,11 +69,11 @@ export class PoseLiveCanvas extends PoseCanvas {
 }
 
 export class PoseVideoCanvas extends PoseCanvas {
-    constructor(canvasId, src, getPose = async () => {}) {
-        super(canvasId, getPose)
+    constructor(canvasId, videoId, src) {
+        super(canvasId, videoId)
 
         this.video.src = src
-        this.start()
+        this.preprocessVideo()
     }
 
     preprocessVideo() {

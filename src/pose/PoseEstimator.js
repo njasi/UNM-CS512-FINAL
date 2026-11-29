@@ -23,15 +23,18 @@ export const MODELS = {
 const MODEL_CONFIGS = {
     BlazePose: {
         runtime: "tfjs",
-        modelType: "full"
+        modelType: "full",
+        enableTracking: true
     },
     PoseNet: {
         runtime: "tfjs",
-        modelType: "thunder"
+        modelType: "thunder",
+        enableTracking: true
     },
     MoveNet: {
         runtime: "tfjs",
-        modelType: "SinglePose.Thunder"
+        modelType: "SinglePose.Thunder",
+        enableTracking: true
     },
     ViTPose: {
         source: "onnx-community/vitpose-base-simple"
@@ -56,6 +59,8 @@ export class PoseEstimator {
         this.#loaded = false
         this.#loading = false
         this.#estimating = false
+
+        this.inputs = []
 
         this.threshold = 0.6
 
@@ -90,6 +95,12 @@ export class PoseEstimator {
         this.load(modelName)
     }
 
+    addInput(input) {
+        if (!this.inputs.includes(input)) {
+            this.inputs.push(input)
+        }
+    }
+
     async load(modelName) {
         if (this.isLoading()) {
             throw new Error("Currently loading.")
@@ -97,6 +108,7 @@ export class PoseEstimator {
         if (MODELS[modelName] === undefined) {
             throw new Error(`Model name ${modelName} unrecognized.`)
         }
+        this.stopEstimating()
         this.#loading = true
         if (this.isLoaded()) {
             if (this.#modelName === modelName) {
@@ -169,6 +181,7 @@ export class PoseEstimator {
             this.#modelName = modelName
             this.#loading = false
             this.#loaded = true
+            this.startEstimating()
         } catch (err) {
             this.#loading = false
             this.#loaded = true
@@ -176,27 +189,42 @@ export class PoseEstimator {
         }
     }
 
-    async estimate(canvas) {
-        if (this.isLoaded() && !this.isLoading() && !this.isEstimating()) {
-            this.#estimating = true
-            try {
-                let result = await this.estimator.estimatePoses(
-                    canvas,
-                    undefined,
-                    Date.now()
-                )
-                let pose = result[0]
-                pose.edges = this.edges
-                pose.mappings = MODEL_POINT_MAPPINGS[this.#modelName]
-                pose.modelType = MODELS[this.#modelName]
-                pose.threshold = this.threshold
-                this.#estimating = false
-                if (!this.isLoading()) return pose
-            } catch (err) {
-                this.#estimating = false
-                //throw new Error(err)
+    startEstimating() {
+        this._frameID = requestAnimationFrame(this.estimate.bind(this))
+        this.#estimating = true
+    }
+
+    async estimate() {
+        if (this.isLoaded() && !this.isLoading()) {
+            for (let { video, onPose } of this.inputs) {
+                try {
+                    if (this.isEstimating) {
+                        let result = await this.estimator.estimatePoses(
+                            video,
+                            { maxPoses: 1, flipHorizontal: false },
+                            video.srcObject ? Date.now() : undefined
+                        )
+                        let pose = result[0]
+                        pose.edges = this.edges
+                        pose.mappings = MODEL_POINT_MAPPINGS[this.#modelName]
+                        pose.modelType = MODELS[this.#modelName]
+                        pose.threshold = this.threshold
+                        if (!this.isLoading()) {
+                            onPose(pose)
+                        }
+                    }
+                } catch (err) {
+                    console.log(err)
+                    //throw new Error(err)
+                }
             }
+            this._frameID = requestAnimationFrame(this.estimate.bind(this))
         }
+    }
+
+    stopEstimating() {
+        this.#estimating = false
+        cancelAnimationFrame(this._frameID)
     }
 
     async enableTFbackend() {

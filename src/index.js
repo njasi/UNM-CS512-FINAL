@@ -6,25 +6,53 @@ const {
 } = require("PotatoEngine/src/controls/sceneEditor")
 const {
     RayRenderPass,
-    ProceduralMaterialRenderPass
+    ProceduralMaterialRenderPass,
+    RENDER_PASS_BASIC,
+    addBasicRenderPass
 } = require("PotatoEngine/src/renderers")
 
 const { addMaterials } = require("./setup/materials")
 const { addTextures } = require("./setup/textures")
 const { initSceneObjects } = require("./objects")
-const { addPrograms, SHADER_PROGRAM_RAY } = require("./setup/programs")
+const {
+    addPrograms,
+    SHADER_PROGRAM_RAY,
+    SHADER_PROGRAM_PHONG
+} = require("./setup/programs")
 const { setupInputControls } = require("./setup/controls")
 
 const { setupPoseEstimation } = require("./pose")
 
-const { poseEstimator, userPoseCanvas } = setupPoseEstimation(
+let userPoseCanvas, poseEstimator
+setupPoseEstimation(
+    "video1",
     "videocanvas1",
+    "video2",
     "videocanvas2",
     "webCamera",
     "poseEstimationModel",
     "threshold",
     "threshold-value"
-)
+).then((vals) => {
+    userPoseCanvas = vals.userPoseCanvas
+    poseEstimator = vals.poseEstimator
+})
+
+const video1 = document.getElementById("video1")
+const glcanvas = document.getElementById("glcanvas")
+const videorow = document.getElementById("video-row")
+const maincanvas = document.getElementById("main-canvas")
+const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0]
+const onresize = () => {
+    let bbox1 = video1.getBoundingClientRect()
+    let bbox2 = glcanvas.getBoundingClientRect()
+    videorow.style.height = `${bbox1.height}px`
+    maincanvas.style.top = `${bbox1.height}px`
+    canvwrapper.style.height = `${bbox1.height + bbox2.height}px`
+}
+video1.onresize = onresize
+document.body.onresize = onresize
+onresize()
 
 const scene = new Scene("glcanvas")
 scene.camera.fov = 0.6
@@ -32,7 +60,7 @@ scene.camera.speed = 20
 scene.camera.move(-25, -1, -22)
 scene.camera.yaw = 0.8
 scene.camera.pitch = 0.1
-scene.defaultPasses = [RayRenderPass.RENDER_PASS_RAY]
+//scene.defaultPasses = [/*RayRenderPass.RENDER_PASS_RAY,*/ RENDER_PASS_BASIC]
 
 flight.setupMouseControls(scene, {
     scalePitch: 1,
@@ -60,6 +88,8 @@ scene.setUpdateCB(updateScene)
 async function main() {
     addPrograms(scene)
     RayRenderPass.add(scene, SHADER_PROGRAM_RAY)
+    addBasicRenderPass(scene)
+
     addMaterials(scene)
     addTextures(scene)
     // ProceduralMaterialRenderPass.add(scene, {
