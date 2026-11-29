@@ -180,7 +180,20 @@
 
                 <div class="controls">
                     <div id="default-editor-controls">
-                        <div class="controls mt-0"></div>
+                        <div class="controls mt-0">
+                            <label>
+                                Pose Estimation Model
+                                <select
+                                    class="uniform-slider"
+                                    id="poseEstimationModel"
+                                >
+                                    <option value="BlazePose">BlazePose</option>
+                                    <option value="MoveNet">MoveNet</option>
+                                    <option value="PoseNet">PoseNet</option>
+                                    <option value="ViTPose">ViTPose</option>
+                                </select>
+                            </label>
+                        </div>
                     </div>
                     <div id="editor-panel-body"></div>
                 </div>

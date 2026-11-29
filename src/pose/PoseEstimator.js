@@ -97,24 +97,37 @@ export class PoseEstimator {
                     poseDetection.SupportedModels[modelName],
                     MODEL_CONFIGS[modelName]
                 )
-                this.edges = await poseDetection.util.getAdjacentPairs(
+                this.edges = poseDetection.util.getAdjacentPairs(
                     poseDetection.SupportedModels[modelName]
                 )
             } else if (MODELS[modelName] === TJS) {
-                this.estimator =
-                    await AutoModelForPoseEstimation.from_pretrained(
+                try {
+                    this.estimator =
+                        await AutoModelForPoseEstimation.from_pretrained(
+                            MODEL_CONFIGS[modelName].source,
+                            { device: "webgpu" }
+                        )
+                    this.processor = await AutoImageProcessor.from_pretrained(
                         MODEL_CONFIGS[modelName].source,
                         { device: "webgpu" }
                     )
+                } catch (err) {
+                    this.estimator =
+                        await AutoModelForPoseEstimation.from_pretrained(
+                            MODEL_CONFIGS[modelName].source,
+                            { device: "webcpu" }
+                        )
+                    this.processor = await AutoImageProcessor.from_pretrained(
+                        MODEL_CONFIGS[modelName].source,
+                        { device: "webcpu" }
+                    )
+                }
+
                 this.edges = this.estimator.config.edges
-                this.processor = await AutoImageProcessor.from_pretrained(
-                    MODEL_CONFIGS[modelName].source,
-                    { device: "webgpu" }
-                )
                 this.estimator.estimatePoses = async (canvas) => {
                     try {
                         let boxes = [[[0, 0, canvas.width, canvas.height]]]
-                        let raw_image = await RawImage.read(canvas)
+                        let raw_image = RawImage.fromCanvas(canvas)
                         let processed_image = await this.processor(raw_image, {
                             boxes
                         })
@@ -125,7 +138,7 @@ export class PoseEstimator {
                         )
                         return pose[0][0]
                     } catch (err) {
-                        console.log(err)
+                        //
                     }
                 }
             }
@@ -140,7 +153,7 @@ export class PoseEstimator {
     }
 
     async estimate(canvas) {
-        if (this.isLoaded() && !this.isEstimating()) {
+        if (this.isLoaded() && !this.isLoading() && !this.isEstimating()) {
             this.#estimating = true
             try {
                 let pose = await this.estimator.estimatePoses(
@@ -155,10 +168,7 @@ export class PoseEstimator {
                 if (!this.isLoading()) return pose
             } catch (err) {
                 this.#estimating = false
-                throw new Error(
-                    `Unable to estimate new pose. Current Model: ${this.#modelName}`,
-                    err
-                )
+                //throw new Error(err)
             }
         }
     }

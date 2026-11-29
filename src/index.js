@@ -15,32 +15,13 @@ const { initSceneObjects } = require("./objects")
 const { addPrograms, SHADER_PROGRAM_RAY } = require("./setup/programs")
 const { setupInputControls } = require("./setup/controls")
 
-const { PoseEstimator } = require("./pose/PoseEstimator.js")
-const { PoseVideoCanvas } = require("./pose/PoseVideoCanvas.js")
+const { setupPoseEstimation } = require("./pose")
 
-let poseEstimator = new PoseEstimator()
-let userPoseCanvas
-if (!navigator.mediaDevices?.getUserMedia) {
-    console.error(
-        "Unable to access user video camera; getUserMedia() not supported."
-    )
-} else {
-    navigator.mediaDevices
-        .getUserMedia({ video: true })
-        .then((srcObject) => {
-            userPoseCanvas = new PoseVideoCanvas(
-                "videocanvas1",
-                { srcObject },
-                async (canvas) => {
-                    return await poseEstimator.estimate(canvas)
-                }
-            )
-        })
-        .catch((err) => {
-            console.log(err)
-        })
-}
-window.poseEstimator = poseEstimator
+const { poseEstimator, userPoseCanvas } = setupPoseEstimation(
+    "videocanvas1",
+    "videocanvas2",
+    "poseEstimationModel"
+)
 
 const scene = new Scene("glcanvas")
 scene.camera.fov = 0.6
