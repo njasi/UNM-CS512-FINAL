@@ -23,7 +23,7 @@ const { setupInputControls } = require("./setup/controls")
 
 const { setupPoseEstimation } = require("./pose")
 
-let userPoseCanvas, poseEstimator
+let dancer, userPoseCanvas, poseEstimator
 setupPoseEstimation(
     "video1",
     "videocanvas1",
@@ -36,6 +36,9 @@ setupPoseEstimation(
 ).then((vals) => {
     userPoseCanvas = vals.userPoseCanvas
     poseEstimator = vals.poseEstimator
+    if (dancer) {
+        userPoseCanvas.dancer = dancer
+    }
 })
 
 const video1 = document.getElementById("video1")
@@ -99,7 +102,8 @@ async function main() {
     // });
     await scene.load()
 
-    initSceneObjects(scene)
+    dancer = initSceneObjects(scene)
+    if (userPoseCanvas) userPoseCanvas.dancer
     setupInputControls(scene)
 
     makeEditorTabs(scene)

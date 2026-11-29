@@ -205,12 +205,14 @@ export class PoseEstimator {
                             video.srcObject ? Date.now() : undefined
                         )
                         let pose = result[0]
-                        pose.edges = this.edges
-                        pose.mappings = MODEL_POINT_MAPPINGS[this.#modelName]
-                        pose.modelType = MODELS[this.#modelName]
-                        pose.threshold = this.threshold
-                        if (!this.isLoading()) {
-                            onPose(pose)
+                        if (pose !== undefined) {
+                            pose.edges = this.edges
+                            pose.mapping = MODEL_POINT_MAPPINGS[this.#modelName]
+                            pose.modelType = MODELS[this.#modelName]
+                            pose.threshold = this.threshold
+                            if (!this.isLoading()) {
+                                onPose(pose)
+                            }
                         }
                     }
                 } catch (err) {

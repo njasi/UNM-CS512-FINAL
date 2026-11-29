@@ -1,3 +1,5 @@
+import { getNodeInfo, applyPose } from "../dancer/pose.js"
+
 import { drawPosePoints } from "./utils.js"
 
 class PoseCanvas {
@@ -25,6 +27,10 @@ class PoseCanvas {
         this.video.muted = true
 
         this.pose = {}
+        this.mirror = true
+        this.smoothing = 0.5
+        this.invertDepth = false
+        this.rotateTorso = true
 
         this.onPose = this.draw.bind(this)
     }
@@ -49,6 +55,16 @@ class PoseCanvas {
         if (this.pose?.keypoints) {
             this.ctx.clearRect(0, 0, this.width, this.height)
             drawPosePoints(this.ctx, this.pose)
+        }
+        if (this.dancer) {
+            getNodeInfo(this.pose, {
+                mirror: this.mirror,
+                smoothing: this.smoothing,
+                invertDepth: this.invertDepth
+            })
+            applyPose(this.dancer, this.pose.mapping, {
+                rotateTorso: this.rotateTorso
+            })
         }
     }
 }

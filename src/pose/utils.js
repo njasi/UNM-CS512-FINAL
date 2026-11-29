@@ -27,7 +27,7 @@ export function drawPosePoints(ctx, pose) {
     let threshold = pose.threshold
     let points = pose.keypoints || {}
     let edges = pose.edges || {}
-    let map = pose.mappings
+    let map = pose.mapping
     // Draw edges between keypoints
     ctx.lineWidth = 4
     for (let limb in edges) {

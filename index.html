@@ -229,6 +229,7 @@
                 <div class="controls">
                     <div id="default-editor-controls">
                         <div class="controls mt-0">
+                            <div class="options-group-title">Tracking</div>
                             <label>
                                 Camera
                                 <select
@@ -247,6 +248,11 @@
                                     <option value="MoveNet">MoveNet</option>
                                     <option value="PoseNet">PoseNet</option>
                                 </select>
+                            </label>
+                            <label>Smoothing
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="0.9" value="0.5" step="0.05" id="smoothing">
+                                </div>
                             </label>
                             <label>
                                 Confidence Threshold
