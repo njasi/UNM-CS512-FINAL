@@ -38,11 +38,12 @@ const MODEL_CONFIGS = {
     }
 }
 
-const MODEL_POINT_THRESHOLDS = {
-    BlazePose: 0.8,
-    MoveNet: 0.3,
-    PoseNet: 0.3,
-    ViTPose: 0.3
+// index mapping (in Left/Right order) ears, shoulders, elbows, wrists, hips, knees, ankles
+const MODEL_POINT_MAPPINGS = {
+    BlazePose: [7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28],
+    MoveNet: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+    PoseNet: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+    ViTPose: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 }
 
 export class PoseEstimator {
@@ -56,7 +57,35 @@ export class PoseEstimator {
         this.#loading = false
         this.#estimating = false
 
-        this.edges = []
+        this.threshold = 0.6
+
+        // 0, 1    2, 3       4, 5      6, 7      8, 9      10, 11    12, 13
+        // ears,   shoulders, elbows,   wrists,   hips,     knees,    ankles
+        this.edges = {
+            torso: [
+                [2, 3],
+                [2, 8],
+                [3, 9],
+                [8, 9]
+            ],
+            head: [[0, 1]],
+            left_arm: [
+                [2, 4],
+                [4, 6]
+            ],
+            right_arm: [
+                [3, 5],
+                [5, 7]
+            ],
+            left_leg: [
+                [8, 10],
+                [10, 12]
+            ],
+            right_leg: [
+                [9, 11],
+                [11, 13]
+            ]
+        }
 
         this.load(modelName)
     }
@@ -78,7 +107,6 @@ export class PoseEstimator {
                     await this.estimator.dispose()
                     delete this.estimator
                     delete this.processor
-                    delete this.edges
                     this.#loaded = false
                 } catch (err) {
                     this.#loading = false
@@ -96,9 +124,6 @@ export class PoseEstimator {
                 this.estimator = await poseDetection.createDetector(
                     poseDetection.SupportedModels[modelName],
                     MODEL_CONFIGS[modelName]
-                )
-                this.edges = poseDetection.util.getAdjacentPairs(
-                    poseDetection.SupportedModels[modelName]
                 )
             } else if (MODELS[modelName] === TJS) {
                 try {
@@ -123,7 +148,6 @@ export class PoseEstimator {
                     )
                 }
 
-                this.edges = this.estimator.config.edges
                 this.estimator.estimatePoses = async (canvas) => {
                     try {
                         let boxes = [[[0, 0, canvas.width, canvas.height]]]
@@ -135,8 +159,8 @@ export class PoseEstimator {
                         let pose = this.processor.post_process_pose_estimation(
                             heatmaps,
                             boxes
-                        )
-                        return pose[0][0]
+                        )[0]
+                        return pose
                     } catch (err) {
                         //
                     }
@@ -156,14 +180,16 @@ export class PoseEstimator {
         if (this.isLoaded() && !this.isLoading() && !this.isEstimating()) {
             this.#estimating = true
             try {
-                let pose = await this.estimator.estimatePoses(
+                let result = await this.estimator.estimatePoses(
                     canvas,
                     undefined,
                     Date.now()
                 )
+                let pose = result[0]
                 pose.edges = this.edges
+                pose.mappings = MODEL_POINT_MAPPINGS[this.#modelName]
                 pose.modelType = MODELS[this.#modelName]
-                pose.threshold = MODEL_POINT_THRESHOLDS[this.#modelName]
+                pose.threshold = this.threshold
                 this.#estimating = false
                 if (!this.isLoading()) return pose
             } catch (err) {

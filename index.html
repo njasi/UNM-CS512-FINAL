@@ -182,16 +182,29 @@
                     <div id="default-editor-controls">
                         <div class="controls mt-0">
                             <label>
+                                Camera
+                                <select
+                                    class="uniform-slider"
+                                    id="webCamera"
+                                ></select>
+                            </label>
+                            <label>
                                 Pose Estimation Model
                                 <select
                                     class="uniform-slider"
                                     id="poseEstimationModel"
                                 >
                                     <option value="BlazePose">BlazePose</option>
+                                    <!--<option value="ViTPose">ViTPose</option>-->
                                     <option value="MoveNet">MoveNet</option>
                                     <option value="PoseNet">PoseNet</option>
-                                    <option value="ViTPose">ViTPose</option>
                                 </select>
+                            </label>
+                            <label>
+                                Confidence Threshold
+                                <input id="threshold" value="0.6" type="range" min="0.01" max="1.0"
+                                    step="0.01"></input>
+                                <code id="threshold-value">0.6</code>
                             </label>
                         </div>
                     </div>

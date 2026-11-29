@@ -20,7 +20,10 @@ const { setupPoseEstimation } = require("./pose")
 const { poseEstimator, userPoseCanvas } = setupPoseEstimation(
     "videocanvas1",
     "videocanvas2",
-    "poseEstimationModel"
+    "webCamera",
+    "poseEstimationModel",
+    "threshold",
+    "threshold-value"
 )
 
 const scene = new Scene("glcanvas")
