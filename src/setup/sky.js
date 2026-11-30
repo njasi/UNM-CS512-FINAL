@@ -53,6 +53,31 @@ function worldPos(node) {
     return M ? [M[12], M[13], M[14]] : null
 }
 
+//beat detectiion:
+let beat = 0
+let prevSpectrum = null
+let fluxAvg = 0
+let lastHit = 0
+let beatCount = 0
+
+function updateBeat() {
+    beat *= 0.85 // fade per frame
+    const amp = a.meyda?.get(["amplitudeSpectrum"])?.amplitudeSpectrum
+    if (!amp) return
+    if (prevSpectrum) {
+        let flux = 0
+        for (let k = 1; k <= 2; k++) flux += Math.max(0, amp[k] - prevSpectrum[k])   // ~50-250 Hz: kicks
+        fluxAvg = fluxAvg * 0.9 + flux * 0.1
+        const now = performance.now()
+        if (flux > fluxAvg * 1.8 && flux > 3 && now - lastHit > 200) {
+            beat = 1
+            beatCount++
+            lastHit = now
+        }
+    }
+    prevSpectrum = Float32Array.from(amp)
+}
+
 /**
  * call every frame
  * @param {Object} [dancer] the 3D dancer from initSceneObjects (dancer in index.js)
@@ -60,6 +85,8 @@ function worldPos(node) {
 export function updateSky(dancer) {
     if (!a) return
     a.tick()
+    updateBeat()
+    skyProgram.uniforms.u_skyVec2 = [beat, beatCount, 0]    
     skyProgram.uniforms.u_skyFloat0 = a.fft[0] // bass
     skyProgram.uniforms.u_skyFloat1 = a.fft.at(-1) // highs
 
