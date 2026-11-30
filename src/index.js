@@ -117,8 +117,8 @@ async function main() {
     if (userPoseCanvas) userPoseCanvas.dancer
     setupInputControls(scene)
 
-    // switch to simple scene
-    scene.switchScene(SCENE_SIMPLE)
+    // NOTE: switch to simple scene
+    // scene.switchScene(SCENE_SIMPLE)
 
     makeEditorTabs(scene)
 
