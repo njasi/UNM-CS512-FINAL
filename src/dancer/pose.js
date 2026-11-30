@@ -155,10 +155,10 @@ export function getNodeInfo(world, smooth, { smoothing, mirror, invertDepth }) {
     const zMirror = invertDepth ? 1 : -1
 
     // iterate through tracked nodes
-    for (const i of world.mapping) {
+    for (let i = 0; i < world.mapping.length; i++) {
         // swap which nodes are left and which are right based on mirrored
-        const src = mirror ? (i % 2 ? i + 1 : i - 1) : i
-        const worldPos = world.keypoints3D[src]
+        const src = mirror ? (i % 2 ? i - 1 : i + 1) : i
+        const worldPos = world.keypoints3D[world.mapping[src]]
 
         // prevent jitter from uncertainty (0.4 threshold)
         if (!worldPos || worldPos.score < world.threshold) continue
@@ -192,7 +192,7 @@ function aim(jointNode, parentRot, worldDir, restDir) {
     return multiplyMat4(parentRot, rotation)
 }
 // apply pose to the model
-export function applyPose(dancer, smooth, mapping, { rotateTorso }) {
+export function applyPose(dancer, smooth, { rotateTorso }) {
     const { torso, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
 
     // check if the smooth array contains all necessary information
@@ -202,19 +202,17 @@ export function applyPose(dancer, smooth, mapping, { rotateTorso }) {
 
     // compute torso rotation from shoulder and hip positions
     let torsoRot = mat4Identity()
-    if (rotateTorso && has(mapping[2], mapping[3], mapping[8], mapping[9])) {
+    if (rotateTorso && has(2, 3, 8, 9)) {
         // direction of average hip position to average shoulder position (spine pointing up)
         let up = normalize(
             vectorSubtract(
-                vectorAverage(smooth[mapping[2]], smooth[mapping[3]]),
-                vectorAverage(smooth[mapping[8]], smooth[mapping[9]])
+                vectorAverage(smooth[2], smooth[3]),
+                vectorAverage(smooth[8], smooth[9])
             )
         )
 
         // get the side to side axis from the vector from the right to the left shoulder
-        let left = normalize(
-            vectorSubtract(smooth[mapping[2]], smooth[mapping[3]])
-        )
+        let left = normalize(vectorSubtract(smooth[2], smooth[3]))
 
         // get the forward facing axis from the cross product of the up and side to side vectors
         let forward = normalize(cross(left, up))
@@ -261,20 +259,20 @@ export function applyPose(dancer, smooth, mapping, { rotateTorso }) {
     // right_leg: 9, 11, 13
 
     // rotate all our limbs according to the positions from mapping
-    limb(mapping[2], mapping[4], mapping[6], leftArm.shoulder, leftArm.elbow)
-    limb(mapping[3], mapping[5], mapping[7], rightArm.shoulder, rightArm.elbow)
-    limb(mapping[8], mapping[10], mapping[12], leftLeg.hip, leftLeg.knee)
-    limb(mapping[9], mapping[11], mapping[13], rightLeg.hip, rightLeg.knee)
+    limb(2, 4, 6, leftArm.shoulder, leftArm.elbow)
+    limb(3, 5, 7, rightArm.shoulder, rightArm.elbow)
+    limb(8, 10, 12, leftLeg.hip, leftLeg.knee)
+    limb(9, 11, 13, rightLeg.hip, rightLeg.knee)
 
     // aim head only if head points exist.
-    if (has(mapping[0], mapping[1], mapping[2], mapping[3])) {
+    if (has(0, 1, 2, 3)) {
         aim(
             neck, // aim neck joint
             torsoRot, // with the torso's rotation as its reference point
             normalize(
                 vectorSubtract(
-                    vectorAverage(smooth[mapping[0]], smooth[mapping[1]]),
-                    vectorAverage(smooth[mapping[2]], smooth[mapping[3]])
+                    vectorAverage(smooth[0], smooth[1]),
+                    vectorAverage(smooth[2], smooth[3])
                 )
             ), // toward the direction from the average shoulder point to the average ear point
             UP // with up as its resting position

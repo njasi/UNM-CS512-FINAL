@@ -60,7 +60,7 @@ class PoseCanvas {
                 smoothing: this.smoothing,
                 invertDepth: this.invertDepth
             })
-            applyPose(this.dancer, this.smooth, this.pose.mapping, {
+            applyPose(this.dancer, this.smooth, {
                 rotateTorso: this.rotateTorso
             })
         }

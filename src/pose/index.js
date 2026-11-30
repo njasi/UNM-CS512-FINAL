@@ -52,9 +52,9 @@ export function setupPoseEstimation(
         }
 
         let poseEstimator = new PoseEstimator()
-        modelSelect.onchange = (event) => {
+        /*modelSelect.onchange = (event) => {
             poseEstimator.load(event.target.value)
-        }
+        }*/
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)
             thresholdValue.innerHTML = val
@@ -108,6 +108,13 @@ export function setupPoseEstimation(
                                         userPoseCanvas.dancer,
                                         videoPoseCanvas.dancer
                                     )
+                                    document.getElementById("total").innerHTML =
+                                        total.toFixed(4)
+                                    for (let label in scores) {
+                                        document.getElementById(
+                                            label
+                                        ).innerHTML = scores[label].toFixed(3)
+                                    }
                                 }
                             }
                             resolve({

@@ -228,6 +228,48 @@
                 <div class="controls">
                     <div id="default-editor-controls">
                         <div class="controls mt-0">
+                            <div class="options-group-title">Score</div>
+                            <label>
+                                Total
+                                <code id="total">--</code>
+                            </label>
+                            <label>
+                                Neck
+                                <code id="neck">--</code>
+                            </label>
+                            <label>
+                                Left Upper Arm
+                                <code id="leftUpperArm">--</code>
+                            </label>
+                            <label>
+                                Left Lower Arm
+                                <code id="leftLowerArm">--</code>
+                            </label>
+                            <label>
+                                Right Upper Arm
+                                <code id="rightUpperArm">--</code>
+                            </label>
+                            <label>
+                                Right Lower Arm
+                                <code id="rightLowerArm">--</code>
+                            </label>
+                            <label>
+                                Left Upper Leg
+                                <code id="leftUpperLeg">--</code>
+                            </label>
+                            <label>
+                                Left Lower Leg
+                                <code id="leftLowerLeg">--</code>
+                            </label>
+                            <label>
+                                Right Upper Leg
+                                <code id="rightUpperLeg">--</code>
+                            </label>
+                            <label>
+                                Right Lower Leg
+                                <code id="rightLowerLeg">--</code>
+                            </label>
+                            <br>
                             <div class="options-group-title">Tracking</div>
                             <label>
                                 Camera
@@ -236,18 +278,18 @@
                                     id="webCamera"
                                 ></select>
                             </label>
-                            <label>
+                            <!--<label>
                                 Pose Estimation Model
                                 <select
                                     class="uniform-slider"
                                     id="poseEstimationModel"
                                 >
                                     <option value="BlazePose">BlazePose</option>
-                                    <!--<option value="ViTPose">ViTPose</option>-->
+                                    <option value="ViTPose">ViTPose</option>
                                     <option value="MoveNet">MoveNet</option>
                                     <option value="PoseNet">PoseNet</option>
                                 </select>
-                            </label>
+                            </label>-->
                             <label>Smoothing
                                 <div class="slider-container">
                                     <input type="range" min="0" max="0.9" value="0.5" step="0.05" id="smoothing">
