@@ -2,8 +2,12 @@
  * Turn MediaPipe world landmarks into joint rotations on the dancer.
  */
 import {
+    mat4RotateX,
+    mat4RotateY,
+    mat4RotateZ,
     mat4Identity,
-    multiplyMat4
+    multiplyMat4,
+    transformPoint
 } from "PotatoEngine/src/util/transformations"
 
 /**
@@ -27,6 +31,15 @@ export function toEuler(m) {
 }
 
 // vector functions
+function applyEuler(e, a) {
+    // make rotation matrix from euler angles
+    let M = mat4RotateZ(mat4Identity(), e[2])
+    M = mat4RotateY(M, e[1])
+    M = mat4RotateX(M, e[0])
+    // apply rotation matrix to vector a
+    return transformPoint(a, M)
+}
+
 function vectorSubtract(a, b) {
     return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
@@ -118,13 +131,13 @@ function shortestArc(a, b) {
 
 /*
 MediaPipe node indices that we actually care about
-7/8   - ears
-11/12 - shoulders
-13/14 - elbows
-15/16 - wrists
-23/24 - hips
-25/26 - knees
-27/28 - ankles
+7/8   - ears        0,   1
+11/12 - shoulders   2,   3
+13/14 - elbows      4,   5
+15/16 - wrists      6,   7
+23/24 - hips        8,   9
+25/26 - knees      10,  11
+27/28 - ankles     12,  13
 */
 //const TRACKED_NODES = [7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
 // smoothed positions
@@ -247,7 +260,7 @@ export function applyPose(dancer, smooth, mapping, { rotateTorso }) {
     // left_leg: 8, 10, 12
     // right_leg: 9, 11, 13
 
-    // rotate all our limbs according to the positions from mediapipe
+    // rotate all our limbs according to the positions from mapping
     limb(mapping[2], mapping[4], mapping[6], leftArm.shoulder, leftArm.elbow)
     limb(mapping[3], mapping[5], mapping[7], rightArm.shoulder, rightArm.elbow)
     limb(mapping[8], mapping[10], mapping[12], leftLeg.hip, leftLeg.knee)
@@ -267,4 +280,43 @@ export function applyPose(dancer, smooth, mapping, { rotateTorso }) {
             UP // with up as its resting position
         )
     }
+}
+
+function getVectors(dancer) {
+    const { neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
+
+    let vectors = {
+        neck: applyEuler(neck.rotation, UP),
+        leftUpperArm: applyEuler(leftArm.shoulder.rotation, DOWN),
+        leftLowerArm: applyEuler(leftArm.elbow.rotation, DOWN),
+        rightUpperArm: applyEuler(rightArm.shoulder.rotation, DOWN),
+        rightLowerArm: applyEuler(rightArm.elbow.rotation, DOWN),
+        leftUpperLeg: applyEuler(leftLeg.hip.rotation, DOWN),
+        leftLowerLeg: applyEuler(leftLeg.knee.rotation, DOWN),
+        rightUpperLeg: applyEuler(rightLeg.hip.rotation, DOWN),
+        rightLowerLeg: applyEuler(rightLeg.knee.rotation, DOWN)
+    }
+
+    return vectors
+}
+
+// compare two dancer reference frames
+export function comparePoses(dancer1, dancer2) {
+    // get node frame-specific vectors for direction of rotation to compare and score
+    let vectors1 = getVectors(dancer1)
+    let vectors2 = getVectors(dancer2)
+
+    let similarity = 0,
+        scores = {},
+        count = 0
+    for (let limb in vectors1) {
+        if (vectors2[limb]) {
+            // compare cosine of angle between limbs
+            scores[limb] = (1 + dot(vectors1[limb], vectors2[limb])) / 2
+            similarity += scores[limb]
+            count++
+        }
+    }
+
+    if (count > 0) return { scores, total: similarity / count }
 }

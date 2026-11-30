@@ -23,7 +23,7 @@ const { setupInputControls } = require("./setup/controls")
 
 const { setupPoseEstimation } = require("./pose")
 
-let dancer, userPoseCanvas, poseEstimator
+let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator
 setupPoseEstimation(
     "video1",
     "videocanvas1",
@@ -32,8 +32,11 @@ setupPoseEstimation(
     "webCamera",
     "poseEstimationModel",
     "threshold",
-    "threshold-value"
+    "threshold-value",
+    "smoothing",
+    "smoothing-value"
 ).then((vals) => {
+    videoPoseCanvas = vals.videoPoseCanvas
     userPoseCanvas = vals.userPoseCanvas
     poseEstimator = vals.poseEstimator
     if (dancer) {

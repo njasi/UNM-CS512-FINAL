@@ -220,6 +220,7 @@ export class PoseEstimator {
                     //throw new Error(err)
                 }
             }
+            if (this.onAllPoses) this.onAllPoses()
             this._frameID = requestAnimationFrame(this.estimate.bind(this))
         }
     }

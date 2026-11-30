@@ -23,10 +23,7 @@ class PoseCanvas {
         this.video.onloadeddata = () => {
             this.video.play()
         }
-        this.video.autoplay = true
-        this.video.muted = true
 
-        this.pose = {}
         this.smooth = {}
         this.mirror = true
         this.smoothing = 0.5
@@ -57,7 +54,7 @@ class PoseCanvas {
             this.ctx.clearRect(0, 0, this.width, this.height)
             drawPosePoints(this.ctx, this.pose)
         }
-        if (this.dancer) {
+        if (this.pose && this.dancer) {
             getNodeInfo(this.pose, this.smooth, {
                 mirror: this.mirror,
                 smoothing: this.smoothing,
@@ -74,6 +71,9 @@ export class PoseLiveCanvas extends PoseCanvas {
     constructor(canvasId, videoId, srcObject) {
         super(canvasId, videoId)
 
+        this.video.autoplay = true
+        this.video.muted = true
+
         if (!(srcObject instanceof MediaStream)) {
             throw new Error("No MediaStream available.")
         }
@@ -89,8 +89,34 @@ export class PoseVideoCanvas extends PoseCanvas {
     constructor(canvasId, videoId, src) {
         super(canvasId, videoId)
 
-        this.video.src = src
-        this.preprocessVideo()
+        this.dancer = {
+            torso: { rotation: [0, 0, 0] },
+            neck: { rotation: [0, 0, 0] },
+            leftArm: {
+                shoulder: { rotation: [0, 0, 0] },
+                elbow: { rotation: [0, 0, 0] }
+            },
+            rightArm: {
+                shoulder: { rotation: [0, 0, 0] },
+                elbow: { rotation: [0, 0, 0] }
+            },
+            leftLeg: {
+                hip: { rotation: [0, 0, 0] },
+                knee: { rotation: [0, 0, 0] }
+            },
+            rightLeg: {
+                hip: { rotation: [0, 0, 0] },
+                knee: { rotation: [0, 0, 0] }
+            }
+        }
+
+        //this.video.src = src
+        //this.preprocessVideo()
+        ////////////////////////////////
+        this.video.autoplay = true
+        this.video.muted = true
+        this.video.srcObject = src
+        ////////////////////////////////
     }
 
     preprocessVideo() {

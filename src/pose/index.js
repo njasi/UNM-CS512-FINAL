@@ -1,5 +1,6 @@
 import { PoseEstimator } from "./PoseEstimator.js"
 import { PoseLiveCanvas, PoseVideoCanvas } from "./PoseCanvas.js"
+import { comparePoses } from "../dancer/pose"
 
 export function setupPoseEstimation(
     userVideoId,
@@ -9,13 +10,17 @@ export function setupPoseEstimation(
     webCameraSelectId,
     poseModelSelectId,
     thresholdSelectId,
-    thresholdValueId
+    thresholdValueId,
+    smoothingSelectId,
+    smoothingValueId
 ) {
     return new Promise((resolve, reject) => {
         const camSelect = document.getElementById(webCameraSelectId)
         const modelSelect = document.getElementById(poseModelSelectId)
         const thresholdSlider = document.getElementById(thresholdSelectId)
         const thresholdValue = document.getElementById(thresholdValueId)
+        const smoothingSlider = document.getElementById(smoothingSelectId)
+        const smoothingValue = document.getElementById(smoothingValueId)
 
         if (!navigator.mediaDevices?.enumerateDevices) {
             console.error(
@@ -56,7 +61,12 @@ export function setupPoseEstimation(
             poseEstimator.threshold = val
         }
 
-        let userPoseCanvas
+        let userPoseCanvas, videoPoseCanvas
+        smoothingSlider.onchange = (event) => {
+            let val = Number(event.target.value)
+            smoothingValue.innerHTML = val
+            if (userPoseCanvas) userPoseCanvas.smoothing = val
+        }
         camSelect.onchange = (event) => {
             let deviceId = event?.target?.value
             if (!navigator.mediaDevices?.getUserMedia) {
@@ -77,13 +87,34 @@ export function setupPoseEstimation(
                     })
                     .then((srcObject) => {
                         if (!userPoseCanvas) {
+                            videoPoseCanvas = new PoseVideoCanvas(
+                                inputCanvasId,
+                                inputVideoId,
+                                srcObject
+                            )
+                            poseEstimator.addInput(videoPoseCanvas)
                             userPoseCanvas = new PoseLiveCanvas(
                                 userCanvasId,
                                 userVideoId,
                                 srcObject
                             )
                             poseEstimator.addInput(userPoseCanvas)
-                            resolve({ poseEstimator, userPoseCanvas })
+                            poseEstimator.onAllPoses = () => {
+                                if (
+                                    userPoseCanvas?.dancer &&
+                                    videoPoseCanvas?.dancer
+                                ) {
+                                    let { scores, total } = comparePoses(
+                                        userPoseCanvas.dancer,
+                                        videoPoseCanvas.dancer
+                                    )
+                                }
+                            }
+                            resolve({
+                                poseEstimator,
+                                userPoseCanvas,
+                                videoPoseCanvas
+                            })
                         } else {
                             userPoseCanvas.setSrcObject(srcObject)
                         }
