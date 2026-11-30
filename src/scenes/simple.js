@@ -7,6 +7,7 @@ import { Light } from "PotatoEngine/src/lights";
 import { buildDancer } from "../dancer/model";
 import { rgb, rgba } from "PotatoEngine/src/util/color";
 import { MAT_DANCER } from "../setup/materials";
+import { RENDER_PASS_BASIC } from "PotatoEngine/src/renderers";
 
 export const SCENE_SIMPLE = "SCENE_SIMPLE";
 
@@ -25,6 +26,7 @@ export function registerSceneSimple(scene) {
     }),
     onEnter,
     update,
+    passes: { [RENDER_PASS_BASIC]: true },
   });
 }
 
