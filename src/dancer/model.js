@@ -51,10 +51,11 @@ function buildArm(torso, side) {
     )
     const bicep = node(shoulder, [0, -0.8, 0], ["cube", [0.33, 0.6, 0.33]])
     const elbow = node(bicep, [0, -0.6, 0], ["sphere", [0.4, 0.4, 0.4]])
-    node(elbow, [0, -0.8, 0], ["cube", [0.28, 0.7, 0.28]]) // forearm
+    const forearm = node(elbow, [0, -0.8, 0], ["cube", [0.28, 0.7, 0.28]]) // forearm
+    const wrist = node(forearm, [0, -0.6, 0], ["sphere", [0.1, 0.1, 0.1]])
 
     // shoulder and elbow are the only rotating pieces
-    return { shoulder, elbow }
+    return { shoulder, elbow, forearm, wrist }
 }
 
 function buildLeg(torso, side) {
