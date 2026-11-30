@@ -1,0 +1,91 @@
+// example simple scene that we can start with
+
+import { generateSphereObject } from "PotatoEngine/src/objects";
+import { SHADER_PROGRAM_PHONG } from "../setup/programs";
+import { Scene } from "PotatoEngine";
+import { Light } from "PotatoEngine/src/lights";
+import { buildDancer } from "../dancer/model";
+import { rgb, rgba } from "PotatoEngine/src/util/color";
+import { MAT_DANCER } from "../setup/materials";
+
+export const SCENE_SIMPLE = "SCENE_SIMPLE";
+
+/**
+ * Register the simple scene into the scene
+ * @param {Scene} scene
+ */
+export function registerSceneSimple(scene) {
+  scene.registerSceneState(SCENE_SIMPLE, {
+    background: rgba(64, 112, 255, 1),
+    rotationX: 0,
+    rotationY: 0,
+    setup: () => ({
+      objects: buildSimpleSceneObjects(),
+      lights: buildSimpleSceneLights(),
+    }),
+    onEnter,
+    update,
+  });
+}
+
+/**
+ * build objects for our simple scene
+ *
+ * NOTE: in a ray traced scene, lights are also objects
+ */
+function buildSimpleSceneObjects() {
+  const sphere = generateSphereObject("sampleSphere", rgb(255, 0, 0), 16, 1);
+  sphere.position = [-10, 0, 0];
+
+  // TODO: seems like dancer is entangled with the other logic, unsure how to seperate it
+  // maybe just messily tacking the dancer onto the scene object would work
+  // const dancer = buildDancer();
+
+  return [
+    {
+      object: sphere,
+      programLabel: SHADER_PROGRAM_PHONG,
+      materialLabel: MAT_DANCER,
+    },
+    // {
+    //   object: dancer.torso,
+    //   programLabel: SHADER_PROGRAM_PHONG,
+    //   materialLabel: "dancer",
+    //   options: { addChildren: true },
+    // },
+  ];
+}
+
+/**
+ * build lights for our simple scene
+ *
+ * NOTE: in a ray traced scene, lights are objects so use buildSimpleSceneObjects instead
+ */
+function buildSimpleSceneLights() {
+  const light = new Light("sampleLight", [0, 5, 0]);
+
+  return [light];
+}
+
+/**
+ * function to run when we enter this scene
+ * @param {Scene} scene
+ */
+function onEnter(scene) {
+  // TODO
+}
+
+/**
+ * Update function to call every render
+ *
+ * NOTE: this is in addition to the main scene callback
+ *
+ * if you need to access the scene you could move this into the
+ * register function or we can update Scene.update to also
+ * pass itself in as well as dt, just let me know
+ *
+ * @param {number} dt change in time since last frame
+ */
+function update(dt) {
+  // TODO
+}
