@@ -1,43 +1,86 @@
-const { Scene } = require("PotatoEngine");
-const { default: flight } = require("PotatoEngine/src/controls/flight");
+const { Scene } = require("PotatoEngine")
+const { default: flight } = require("PotatoEngine/src/controls/flight")
 const {
-  makeEditorTabs,
-  syncProperties,
-} = require("PotatoEngine/src/controls/sceneEditor");
+    makeEditorTabs,
+    syncProperties
+} = require("PotatoEngine/src/controls/sceneEditor")
 const {
-  addRayTracingRenderPass,
-  ProceduralMaterialRenderPass,
-  RENDER_PASS_RAY,
-} = require("PotatoEngine/src/renderers");
+    RayRenderPass,
+    ProceduralMaterialRenderPass,
+    RENDER_PASS_BASIC,
+    addBasicRenderPass
+} = require("PotatoEngine/src/renderers")
 
-const { addMaterials } = require("./setup/materials");
-const { addTextures } = require("./setup/textures");
-const { initSceneObjects } = require("./objects");
-const { addPrograms, SHADER_PROGRAM_RAY } = require("./setup/programs");
-const { setupInputControls } = require("./setup/controls");
+const { addMaterials } = require("./setup/materials")
+const { addTextures } = require("./setup/textures")
+const { initSceneObjects } = require("./objects")
+const {
+    addPrograms,
+    SHADER_PROGRAM_RAY,
+    SHADER_PROGRAM_PHONG
+} = require("./setup/programs")
+const { setupInputControls } = require("./setup/controls")
 
-const scene = new Scene("glcanvas");
-scene.camera.fov = 0.6;
-scene.camera.speed = 20;
-scene.camera.move(-25, -1, -22);
-scene.camera.yaw = 0.8;
-scene.camera.pitch = 0.1;
-scene.defaultPasses = [RENDER_PASS_RAY]
+const { setupPoseEstimation } = require("./pose")
+
+let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator
+setupPoseEstimation(
+    "video1",
+    "videocanvas1",
+    "video2",
+    "videocanvas2",
+    "webCamera",
+    "poseEstimationModel",
+    "threshold",
+    "threshold-value",
+    "smoothing",
+    "smoothing-value"
+).then((vals) => {
+    videoPoseCanvas = vals.videoPoseCanvas
+    userPoseCanvas = vals.userPoseCanvas
+    poseEstimator = vals.poseEstimator
+    if (dancer) {
+        userPoseCanvas.dancer = dancer
+    }
+})
+
+const video1 = document.getElementById("video1")
+const glcanvas = document.getElementById("glcanvas")
+const videorow = document.getElementById("video-row")
+const maincanvas = document.getElementById("main-canvas")
+const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0]
+const onresize = () => {
+    let bbox1 = video1.getBoundingClientRect()
+    let bbox2 = glcanvas.getBoundingClientRect()
+    videorow.style.height = `${bbox1.height}px`
+    maincanvas.style.top = `${bbox1.height}px`
+    canvwrapper.style.height = `${bbox1.height + bbox2.height}px`
+}
+video1.onresize = onresize
+document.body.onresize = onresize
+onresize()
+
+const scene = new Scene("glcanvas")
+scene.camera.fov = 0.6
+scene.camera.speed = 20
+scene.camera.move(0, 2, -10)
+scene.camera.pitch = 0.1
+//scene.defaultPasses = [/*RayRenderPass.RENDER_PASS_RAY,*/ RENDER_PASS_BASIC]
 
 flight.setupMouseControls(scene, {
-  scalePitch: 1,
-  scaleYaw: -1,
-});
-const cameraCB = flight.setupKeyboardControls(scene);
+    scalePitch: 1,
+    scaleYaw: -1
+})
+const cameraCB = flight.setupKeyboardControls(scene)
 
 function updateScene(dt) {
-  requestAnimationFrame(scene.render);
+    requestAnimationFrame(scene.render)
 
-  syncProperties();
-  cameraCB(dt);
+    syncProperties()
+    cameraCB(dt)
 }
 
-scene.setUpdateCB(updateScene);
+scene.setUpdateCB(updateScene)
 
 /**
  * Main init function
@@ -48,24 +91,27 @@ scene.setUpdateCB(updateScene);
  * - start animation loop
  */
 async function main() {
-  addPrograms(scene);
-  addRayTracingRenderPass(scene, SHADER_PROGRAM_RAY);
-  addMaterials(scene);
-  addTextures(scene);
-  // ProceduralMaterialRenderPass.add(scene, {
-  //   width: 512,
-  //   height: 512,
-  //   materials: PROCEDURAL_MATERIALS,
-  // });
-  await scene.load();
+    addPrograms(scene)
+    RayRenderPass.add(scene, SHADER_PROGRAM_RAY)
+    addBasicRenderPass(scene)
 
-  initSceneObjects(scene);
-  setupInputControls(scene);
+    addMaterials(scene)
+    addTextures(scene)
+    // ProceduralMaterialRenderPass.add(scene, {
+    //   width: 512,
+    //   height: 512,
+    //   materials: PROCEDURAL_MATERIALS,
+    // });
+    await scene.load()
 
-  makeEditorTabs(scene);
+    dancer = initSceneObjects(scene)
+    if (userPoseCanvas) userPoseCanvas.dancer
+    setupInputControls(scene)
 
-  // scene.getProgram(SHADER_PROGRAM_RAY).uniforms.u_ambientStrength = 0.99;
-  requestAnimationFrame(scene.render);
+    makeEditorTabs(scene)
+
+    // scene.getProgram(SHADER_PROGRAM_RAY).uniforms.u_ambientStrength = 0.99;
+    requestAnimationFrame(scene.render)
 }
 
-main();
+main()
