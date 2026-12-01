@@ -17,6 +17,7 @@ import { rgb } from "PotatoEngine/src/util/color"
 import { generateMaterial } from "PotatoEngine/src/materials/common"
 
 export const MAT_EXAMPLE = "MAT_EXAMPLE"
+export const MAT_DANCER = "dancer"
 
 /**
  * Add materials to the scene

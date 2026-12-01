@@ -22,6 +22,7 @@ const {
 const { setupInputControls } = require("./setup/controls")
 
 const { setupPoseEstimation } = require("./pose")
+const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes")
 const { addSky, updateSky } = require("./setup/sky")
 
 let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator
@@ -74,6 +75,12 @@ flight.setupMouseControls(scene, {
 })
 const cameraCB = flight.setupKeyboardControls(scene)
 
+
+function registerScenes(){
+    registerSceneSimple(scene)
+}
+
+
 function updateScene(dt) {
     requestAnimationFrame(scene.render)
 
@@ -105,11 +112,16 @@ async function main() {
     //   height: 512,
     //   materials: PROCEDURAL_MATERIALS,
     // });
+    registerScenes()
+
     await scene.load()
 
     dancer = initSceneObjects(scene)
     if (userPoseCanvas) userPoseCanvas.dancer = dancer
     setupInputControls(scene)
+
+    // NOTE: switch to simple scene
+    // scene.switchScene(SCENE_SIMPLE)
 
     makeEditorTabs(scene)
 
