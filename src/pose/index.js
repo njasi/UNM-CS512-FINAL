@@ -1,4 +1,3 @@
-import { PoseEstimator } from "./PoseEstimator.js"
 import { PoseLiveCanvas, PoseVideoCanvas } from "./PoseCanvas.js"
 import { comparePoses } from "../dancer/pose"
 
@@ -51,14 +50,13 @@ export function setupPoseEstimation(
             })
         }
 
-        let poseEstimator = new PoseEstimator()
         /*modelSelect.onchange = (event) => {
-            poseEstimator.load(event.target.value)
+            userPoseCanvas.poseEstimator.load(event.target.value)
         }*/
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)
             thresholdValue.innerHTML = val
-            poseEstimator.threshold = val
+            userPoseCanvas.poseEstimator.threshold = val
         }
 
         let userPoseCanvas, videoPoseCanvas
@@ -90,15 +88,14 @@ export function setupPoseEstimation(
                             videoPoseCanvas = new PoseVideoCanvas(
                                 inputCanvasId,
                                 inputVideoId,
-                                srcObject
+                                "src/dancer/savedDances/demo1.mp4"
                             )
                             userPoseCanvas = new PoseLiveCanvas(
                                 userCanvasId,
                                 userVideoId,
                                 srcObject
                             )
-                            poseEstimator.input = userPoseCanvas
-                            poseEstimator.onAllPoses = () => {
+                            userPoseCanvas.onPoseChange = () => {
                                 if (
                                     userPoseCanvas?.dancer &&
                                     videoPoseCanvas?.dancer
@@ -117,7 +114,6 @@ export function setupPoseEstimation(
                                 }
                             }
                             resolve({
-                                poseEstimator,
                                 userPoseCanvas,
                                 videoPoseCanvas
                             })
