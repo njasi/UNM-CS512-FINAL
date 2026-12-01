@@ -60,7 +60,7 @@ export class PoseEstimator {
         this.#loading = false
         this.#estimating = false
 
-        this.inputs = []
+        this.input = {}
 
         this.threshold = 0.6
 
@@ -93,12 +93,6 @@ export class PoseEstimator {
         }
 
         this.load(modelName)
-    }
-
-    addInput(input) {
-        if (!this.inputs.includes(input)) {
-            this.inputs.push(input)
-        }
     }
 
     async load(modelName) {
@@ -196,32 +190,28 @@ export class PoseEstimator {
     }
 
     async estimate() {
-        if (this.isLoaded() && !this.isLoading()) {
-            for (let { video, onPose } of this.inputs) {
-                try {
-                    if (this.isEstimating) {
-                        let result = await this.estimator.estimatePoses(
-                            video,
-                            { maxPoses: 1, flipHorizontal: false },
-                            video.srcObject ? Date.now() : undefined
-                        )
-                        let pose = result[0]
-                        if (pose !== undefined) {
-                            pose.edges = this.edges
-                            pose.mapping = MODEL_POINT_MAPPINGS[this.#modelName]
-                            pose.modelType = MODELS[this.#modelName]
-                            pose.threshold = this.threshold
-                            if (!this.isLoading()) {
-                                onPose(pose)
-                            }
-                        }
+        if (this.input && this.isLoaded() && !this.isLoading()) {
+            let { video, onPose } = this.input
+            try {
+                if (this.isEstimating() && video?.readyState >= 2) {
+                    let result = await this.estimator.estimatePoses(
+                        video,
+                        { maxPoses: 1, flipHorizontal: false },
+                        video.srcObject ? Date.now() : undefined
+                    )
+                    let pose = result[0]
+                    if (pose !== undefined) {
+                        pose.edges = this.edges
+                        pose.mapping = MODEL_POINT_MAPPINGS[this.#modelName]
+                        pose.modelType = MODELS[this.#modelName]
+                        pose.threshold = this.threshold
+                        onPose(pose)
                     }
-                } catch (err) {
-                    console.log(err)
-                    //throw new Error(err)
                 }
+            } catch (err) {
+                console.log(err)
+                //throw new Error(err)
             }
-            if (this.onAllPoses) this.onAllPoses()
             this._frameID = requestAnimationFrame(this.estimate.bind(this))
         }
     }

@@ -3,7 +3,7 @@ import { MAT_EXAMPLE } from "../setup/materials"
 import { Scene } from "PotatoEngine"
 import { SHADER_PROGRAM_RAY, SHADER_PROGRAM_PHONG } from "../setup/programs"
 import { RayObject } from "PotatoEngine/src/objects"
-import { buildDancer } from "../dancer/model"
+import { buildBasicDancer } from "../dancer/model"
 
 /**
  * Initalize all the objects in the starting scene
@@ -32,7 +32,7 @@ export function initSceneObjects(scene) {
         SHADER_PROGRAM_RAY
     )
 
-    let dancer = buildDancer()
+    let dancer = buildBasicDancer()
     scene.addObject(dancer.torso, SHADER_PROGRAM_PHONG, "dancer", {
         addChildren: true
     })

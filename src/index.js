@@ -21,9 +21,10 @@ const {
 } = require("./setup/programs");
 const { setupInputControls } = require("./setup/controls");
 
-const { setupPoseEstimation } = require("./pose");
-const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes");
 const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
+const { setupPoseEstimation } = require("./pose")
+const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes")
+const { addSky, updateSky } = require("./setup/sky")
 
 let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator;
 setupPoseEstimation(
@@ -82,8 +83,9 @@ function registerScenes() {
 function updateScene(dt) {
   requestAnimationFrame(scene.render);
 
-  syncProperties();
-  cameraCB(dt);
+  syncProperties()
+  cameraCB(dt)
+  updateSky(dancer)
 }
 
 scene.setUpdateCB(updateScene);
@@ -97,9 +99,10 @@ scene.setUpdateCB(updateScene);
  * - start animation loop
  */
 async function main() {
-  addPrograms(scene);
-  RayRenderPass.add(scene, SHADER_PROGRAM_RAY);
-  addBasicRenderPass(scene);
+  addPrograms(scene)
+  RayRenderPass.add(scene, SHADER_PROGRAM_RAY)
+  addBasicRenderPass(scene)
+  addSky(scene)
 
   addMaterials(scene);
   addTextures(scene);
@@ -114,9 +117,9 @@ async function main() {
     await cacheOBJ("./public/pirate/pirate_ship.obj", "pirate_ship");
   });
 
-  dancer = initSceneObjects(scene);
-  if (userPoseCanvas) userPoseCanvas.dancer;
-  setupInputControls(scene);
+  dancer = initSceneObjects(scene)
+  if (userPoseCanvas) userPoseCanvas.dancer = dancer
+  setupInputControls(scene)
 
   // NOTE: switch to simple scene
   // scene.switchScene(SCENE_SIMPLE)
