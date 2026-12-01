@@ -170,7 +170,7 @@ void main() {
   float waveAmplitude = 1.5f;
   float wave = 0.f;
   // composition of waves to make natural ish looking water
-  wave += waveAmplitude * 1.f * sin(2.0f * 3.14159f - uTime / 20.f);
+  wave += waveAmplitude * .5f * sin(2.0f * 3.14159f - uTime / 20.f);
   wave += waveAmplitude * 0.3f * sin(dot(aPosition.xz, normalize(vec2(0.5f, 1))) * 2.0f * 3.14159f / 20.f - uTime / 2.f);
   wave += waveAmplitude * 0.2f * sin(dot(aPosition.xz, normalize(vec2(-.4f, .3f))) * 2.0f * 3.14159f / 15.f - uTime);
 
