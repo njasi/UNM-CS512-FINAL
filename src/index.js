@@ -124,7 +124,7 @@ async function main() {
   setupInputControls(scene)
 
   // NOTE: switch to simple scene
-  scene.switchScene(SCENE_PIRATE)
+  // scene.switchScene(SCENE_PIRATE)
 
   makeEditorTabs(scene);
 
