@@ -184,5 +184,4 @@ function onEnterPreview(scene) {
   scene.camera.z = -45;
   scene.camera.yaw = 0.95;
   scene.camera.pitch = -0.135;
-  // TODO
 }
