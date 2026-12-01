@@ -93,16 +93,55 @@ export function buildDancer() {
     return { torso, neck, leftArm, rightArm, leftLeg, rightLeg }
 }
 
+export function buildBasicDancer() {
+    let dancer = new Dancer({ label: "basic-" })
+    let { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
+    torso.addChild(dancer.makePart("cube", { scale: [0.7, 1, 0.35] }))
+    torso.addChild(
+        dancer.makePart("cube", {
+            scale: [0.85, 0.6, 0.4],
+            position: [0, 1, 0]
+        })
+    )
+    neck.addChild(dancer.makePart("cube", { scale: [0.25, 0.25, 0.25] }))
+    head.addChild(dancer.makePart("sphere", { scale: [0.8, 0.8, 0.8] }))
+    for (let arm of [leftArm, rightArm]) {
+        arm.shoulder.addChild(
+            dancer.makePart("sphere", { scale: [0.4, 0.4, 0.4] })
+        )
+        arm.bicep.addChild(
+            dancer.makePart("cube", { scale: [0.33, 0.6, 0.33] })
+        )
+        arm.elbow.addChild(
+            dancer.makePart("sphere", { scale: [0.4, 0.4, 0.4] })
+        )
+        arm.forearm.addChild(
+            dancer.makePart("cube", { scale: [0.28, 0.7, 0.28] })
+        )
+        // arm.wrist.addChild(.......) <-- add hands here
+    }
+    for (let leg of [leftLeg, rightLeg]) {
+        leg.hip.addChild(
+            dancer.makePart("sphere", { scale: [0.45, 0.45, 0.45] })
+        )
+        leg.thigh.addChild(dancer.makePart("cube", { scale: [0.4, 0.7, 0.4] }))
+        leg.knee.addChild(dancer.makePart("sphere", { scale: [0.4, 0.4, 0.4] }))
+        leg.shin.addChild(dancer.makePart("cube", { scale: [0.35, 0.8, 0.35] }))
+    }
+
+    return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg }
+}
+
 export class Dancer {
-    constructor() {
+    constructor(options = {}) {
         this.options = options
 
         this.partCount = 0
-        return this.buildDancer()
+        this.buildDancer()
     }
 
     getLabel() {
-        return `dancer-${this.partCount++}`
+        return `${this.options.label !== undefined ? this.options.label : ""}dancer-${this.partCount++}`
     }
 
     makePart(shape, options) {
@@ -144,16 +183,14 @@ export class Dancer {
     }
 
     buildDancer() {
-        const torso = this.node(null, [0, 0, 0])
+        this.torso = this.node(null, [0, 0, 0])
 
-        const leftArm = this.buildArm(torso, 1)
-        const rightArm = this.buildArm(torso, -1)
-        const leftLeg = this.buildLeg(torso, 1)
-        const rightLeg = this.buildLeg(torso, -1)
+        this.leftArm = this.buildArm(this.torso, 1)
+        this.rightArm = this.buildArm(this.torso, -1)
+        this.leftLeg = this.buildLeg(this.torso, 1)
+        this.rightLeg = this.buildLeg(this.torso, -1)
 
-        const neck = this.node(torso, [0, 1.5, 0])
-        const head = this.node(neck, [0, 1, 0])
-
-        return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg }
+        this.neck = this.node(this.torso, [0, 1.5, 0])
+        this.head = this.node(this.neck, [0, 1, 0])
     }
 }
