@@ -22,6 +22,7 @@ const {
 const { setupInputControls } = require("./setup/controls")
 
 const { setupPoseEstimation } = require("./pose")
+const { addSky, updateSky } = require("./setup/sky")
 
 let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator
 setupPoseEstimation(
@@ -78,6 +79,7 @@ function updateScene(dt) {
 
     syncProperties()
     cameraCB(dt)
+    updateSky(dancer)
 }
 
 scene.setUpdateCB(updateScene)
@@ -94,6 +96,7 @@ async function main() {
     addPrograms(scene)
     RayRenderPass.add(scene, SHADER_PROGRAM_RAY)
     addBasicRenderPass(scene)
+    addSky(scene)
 
     addMaterials(scene)
     addTextures(scene)
@@ -105,7 +108,7 @@ async function main() {
     await scene.load()
 
     dancer = initSceneObjects(scene)
-    if (userPoseCanvas) userPoseCanvas.dancer
+    if (userPoseCanvas) userPoseCanvas.dancer = dancer
     setupInputControls(scene)
 
     makeEditorTabs(scene)
