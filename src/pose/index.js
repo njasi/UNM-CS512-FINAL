@@ -92,13 +92,12 @@ export function setupPoseEstimation(
                                 inputVideoId,
                                 srcObject
                             )
-                            poseEstimator.addInput(videoPoseCanvas)
                             userPoseCanvas = new PoseLiveCanvas(
                                 userCanvasId,
                                 userVideoId,
                                 srcObject
                             )
-                            poseEstimator.addInput(userPoseCanvas)
+                            poseEstimator.input = userPoseCanvas
                             poseEstimator.onAllPoses = () => {
                                 if (
                                     userPoseCanvas?.dancer &&

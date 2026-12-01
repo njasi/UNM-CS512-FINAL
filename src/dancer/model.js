@@ -18,76 +18,139 @@ const shapes = {
     sphere: () => generateSphere(24, 1)
 }
 
-let partCount = 0
-
-/** make a SceneObject for one of the shapes, labels must be unique in a scene */
-function makePart(shape, options) {
-    const prim = shapes[shape]()
-    prim.generateColors(grey)
-    return prim.toSceneObject(`dancer-${partCount++}`, undefined, options)
-}
-
-/**
- * make a joint
- * @param {SceneObject} parent
- * @param {number[]} location offset from the parent joint
- * @param {...Array} bodies [shape, scale, position] tuples drawn at this joint
- */
-function node(parent, location, ...bodies) {
-    const pivot = makePart("cube", { position: location, shouldDraw: false })
-    for (const [shape, scale, position = [0, 0, 0]] of bodies) {
-        pivot.addChild(makePart(shape, { scale, position }))
+export function buildDancerTemplate() {
+    let dancer = new Dancer({ label: "LABEL-" })
+    let { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
+    torso.addChild(/* scene or ray object for torso */)
+    // ....... (more objects for torso? as many as you like)
+    neck.addChild(/* scene or ray object for neck */)
+    // ....... (more objects for neck, if you want)
+    head.addChild(/* scene or ray object for head */)
+    // ....... (more objects for head, if you want)
+    for (let arm of [leftArm, rightArm]) {
+        arm.shoulder.addChild(/* object for shoulder */) // optional
+        // ..... more, optional
+        arm.bicep.addChild(/* object for bicep */)
+        // ..... more, optional
+        arm.elbow.addChild(/* object for elbow */) // optional
+        // ..... more, optional
+        arm.forearm.addChild(/* object for forearm */)
+        // ..... more, optional
+        arm.wrist.addChild(/* object for wrist/hands */) // optional
+        // ..... more, optional
     }
-    parent?.addChild(pivot)
-    return pivot
+    for (let leg of [leftLeg, rightLeg]) {
+        leg.hip.addChild(/* object for hip */) // optional
+        // ....... more, optional
+        leg.thigh.addChild(/* object for thigh */)
+        // ....... more, optional
+        leg.knee.addChild(/* object for knee */) // optional
+        // ....... more, optional
+        leg.shin.addChild(/* object for shin */)
+        // ....... more, optional
+    }
+
+    return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg }
 }
 
-function buildArm(torso, side) {
-    // 1 = left, -1 = right
-    const shoulder = node(
-        torso,
-        [1.05 * side, 1.3, 0],
-        ["sphere", [0.4, 0.4, 0.4]]
+export function buildBasicDancer() {
+    let dancer = new Dancer({ label: "basic-" })
+    let { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
+    torso.addChild(dancer.makePart("cube", { scale: [0.7, 1, 0.35] }))
+    torso.addChild(
+        dancer.makePart("cube", {
+            scale: [0.85, 0.6, 0.4],
+            position: [0, 1, 0]
+        })
     )
-    const bicep = node(shoulder, [0, -0.8, 0], ["cube", [0.33, 0.6, 0.33]])
-    const elbow = node(bicep, [0, -0.6, 0], ["sphere", [0.4, 0.4, 0.4]])
-    node(elbow, [0, -0.8, 0], ["cube", [0.28, 0.7, 0.28]]) // forearm
+    neck.addChild(dancer.makePart("cube", { scale: [0.25, 0.25, 0.25] }))
+    head.addChild(dancer.makePart("sphere", { scale: [0.8, 0.8, 0.8] }))
+    for (let arm of [leftArm, rightArm]) {
+        arm.shoulder.addChild(
+            dancer.makePart("sphere", { scale: [0.4, 0.4, 0.4] })
+        )
+        arm.bicep.addChild(
+            dancer.makePart("cube", { scale: [0.33, 0.6, 0.33] })
+        )
+        arm.elbow.addChild(
+            dancer.makePart("sphere", { scale: [0.4, 0.4, 0.4] })
+        )
+        arm.forearm.addChild(
+            dancer.makePart("cube", { scale: [0.28, 0.7, 0.28] })
+        )
+        // arm.wrist.addChild(.......) <-- add hands here
+    }
+    for (let leg of [leftLeg, rightLeg]) {
+        leg.hip.addChild(
+            dancer.makePart("sphere", { scale: [0.45, 0.45, 0.45] })
+        )
+        leg.thigh.addChild(dancer.makePart("cube", { scale: [0.4, 0.7, 0.4] }))
+        leg.knee.addChild(dancer.makePart("sphere", { scale: [0.4, 0.4, 0.4] }))
+        leg.shin.addChild(dancer.makePart("cube", { scale: [0.35, 0.8, 0.35] }))
+    }
 
-    // shoulder and elbow are the only rotating pieces
-    return { shoulder, elbow }
+    return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg }
 }
 
-function buildLeg(torso, side) {
-    // 1 = left, -1 = right
-    const hip = node(
-        torso,
-        [0.45 * side, -0.9, 0],
-        ["sphere", [0.45, 0.45, 0.45]]
-    )
-    const thigh = node(hip, [0, -0.85, 0], ["cube", [0.4, 0.7, 0.4]])
-    const knee = node(thigh, [0, -0.85, 0], ["sphere", [0.4, 0.4, 0.4]])
-    node(knee, [0, -0.85, 0], ["cube", [0.35, 0.8, 0.35]]) // shin
+export class Dancer {
+    constructor(options = {}) {
+        this.options = options
 
-    // hip and knee are the only rotating pieces
-    return { hip, knee }
-}
+        this.partCount = 0
+        this.buildDancer()
+    }
 
-/** @returns root SceneObject (torso) and every joint that gets posed */
-export function buildDancer() {
-    const torso = node(
-        null,
-        [0, 0, 0],
-        ["cube", [0.7, 1, 0.35]],
-        ["cube", [0.85, 0.6, 0.4], [0, 1, 0]]
-    )
+    getLabel() {
+        return `${this.options.label !== undefined ? this.options.label : ""}dancer-${this.partCount++}`
+    }
 
-    const leftArm = buildArm(torso, 1)
-    const rightArm = buildArm(torso, -1)
-    const leftLeg = buildLeg(torso, 1)
-    const rightLeg = buildLeg(torso, -1)
+    makePart(shape, options) {
+        const prim = shapes[shape]()
+        prim.generateColors(grey)
+        return prim.toSceneObject(this.getLabel(), undefined, options)
+    }
 
-    const neck = node(torso, [0, 1.5, 0], ["cube", [0.25, 0.25, 0.25]])
-    node(neck, [0, 1, 0], ["sphere", [0.8, 0.8, 0.8]]) // head
+    node(parent, position) {
+        const pivot = this.makePart("cube", {
+            position,
+            shouldDraw: false
+        })
+        parent?.addChild(pivot)
+        return pivot
+    }
 
-    return { torso, neck, leftArm, rightArm, leftLeg, rightLeg }
+    buildArm(torso, side) {
+        // 1 = left, -1 = right
+        const shoulder = this.node(torso, [1.05 * side, 1.3, 0])
+        const bicep = this.node(shoulder, [0, -0.8, 0])
+        const elbow = this.node(bicep, [0, -0.6, 0])
+        const forearm = this.node(elbow, [0, -0.8, 0])
+        const wrist = this.node(forearm, [0, -0.6, 0])
+
+        // shoulder and elbow are the only rotating pieces
+        return { shoulder, bicep, elbow, forearm, wrist }
+    }
+
+    buildLeg(torso, side) {
+        // 1 = left, -1 = right
+        const hip = this.node(torso, [0.45 * side, -0.9, 0])
+        const thigh = this.node(hip, [0, -0.85, 0])
+        const knee = this.node(thigh, [0, -0.85, 0])
+        const shin = this.node(knee, [0, -0.85, 0])
+
+        // hip and knee are the only rotating pieces
+        return { hip, thigh, knee, shin }
+    }
+
+    buildDancer() {
+        this.torso = this.node(null, [0, 0, 0])
+
+        this.leftArm = this.buildArm(this.torso, 1)
+        this.rightArm = this.buildArm(this.torso, -1)
+        this.leftLeg = this.buildLeg(this.torso, 1)
+        this.rightLeg = this.buildLeg(this.torso, -1)
+
+        this.neck = this.node(this.torso, [0, 1.5, 0])
+        this.head = this.node(this.neck, [0, 1, 0])
+    }
 }
