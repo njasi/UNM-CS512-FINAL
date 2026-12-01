@@ -27,11 +27,6 @@ class PoseCanvas {
             this.video.play()
         }
 
-        this.poseEstimator = new PoseEstimator()
-        this.poseEstimator.load().then(() => {
-            this.startDrawing()
-        })
-
         this.smooth = {}
         this.mirror = true
         this.smoothing = 0.5
@@ -50,29 +45,6 @@ class PoseCanvas {
         this.hiddenCanvas.height = this.height
         this.ctx.translate(this.width, 0)
         this.ctx.scale(-1, 1)
-    }
-
-    startDrawing() {
-        this._drawing = true
-        this._frameID = requestAnimationFrame(this.getPose.bind(this))
-    }
-
-    async getPose() {
-        if (this._drawing) {
-            if (this.video.readyState > 2) {
-                let pose = await this.poseEstimator.estimate(
-                    this.video,
-                    Date.now()
-                )
-                this.draw(pose)
-            }
-            this._frameID = requestAnimationFrame(this.getPose.bind(this))
-        }
-    }
-
-    stopDrawing() {
-        this._drawing = false
-        cancelAnimationFrame(this._frameID)
     }
 
     draw(pose) {
@@ -111,10 +83,38 @@ export class PoseLiveCanvas extends PoseCanvas {
             throw new Error("No MediaStream available.")
         }
         this.setSrcObject(srcObject)
+
+        this.poseEstimator = new PoseEstimator()
+        this.poseEstimator.load().then(() => {
+            this.startDrawing()
+        })
     }
 
     setSrcObject(srcObject) {
         this.video.srcObject = srcObject
+    }
+
+    startDrawing() {
+        this._drawing = true
+        this._frameID = requestAnimationFrame(this.getPose.bind(this))
+    }
+
+    async getPose() {
+        if (this._drawing) {
+            if (this.video.readyState > 2) {
+                let pose = await this.poseEstimator.estimate(
+                    this.video,
+                    Date.now()
+                )
+                this.draw(pose)
+            }
+            this._frameID = requestAnimationFrame(this.getPose.bind(this))
+        }
+    }
+
+    stopDrawing() {
+        this._drawing = false
+        cancelAnimationFrame(this._frameID)
     }
 }
 
