@@ -55,7 +55,7 @@ function buildArm(torso, side) {
     const wrist = node(forearm, [0, -0.6, 0], ["sphere", [0.1, 0.1, 0.1]])
 
     // shoulder and elbow are the only rotating pieces
-    return { shoulder, elbow, forearm, wrist }
+    return { shoulder, elbow, wrist }
 }
 
 function buildLeg(torso, side) {
@@ -91,4 +91,69 @@ export function buildDancer() {
     node(neck, [0, 1, 0], ["sphere", [0.8, 0.8, 0.8]]) // head
 
     return { torso, neck, leftArm, rightArm, leftLeg, rightLeg }
+}
+
+export class Dancer {
+    constructor() {
+        this.options = options
+
+        this.partCount = 0
+        return this.buildDancer()
+    }
+
+    getLabel() {
+        return `dancer-${this.partCount++}`
+    }
+
+    makePart(shape, options) {
+        const prim = shapes[shape]()
+        prim.generateColors(grey)
+        return prim.toSceneObject(this.getLabel(), undefined, options)
+    }
+
+    node(parent, position) {
+        const pivot = this.makePart("cube", {
+            position,
+            shouldDraw: false
+        })
+        parent?.addChild(pivot)
+        return pivot
+    }
+
+    buildArm(torso, side) {
+        // 1 = left, -1 = right
+        const shoulder = this.node(torso, [1.05 * side, 1.3, 0])
+        const bicep = this.node(shoulder, [0, -0.8, 0])
+        const elbow = this.node(bicep, [0, -0.6, 0])
+        const forearm = this.node(elbow, [0, -0.8, 0])
+        const wrist = this.node(forearm, [0, -0.6, 0])
+
+        // shoulder and elbow are the only rotating pieces
+        return { shoulder, bicep, elbow, forearm, wrist }
+    }
+
+    buildLeg(torso, side) {
+        // 1 = left, -1 = right
+        const hip = this.node(torso, [0.45 * side, -0.9, 0])
+        const thigh = this.node(hip, [0, -0.85, 0])
+        const knee = this.node(thigh, [0, -0.85, 0])
+        const shin = this.node(knee, [0, -0.85, 0])
+
+        // hip and knee are the only rotating pieces
+        return { hip, thigh, knee, shin }
+    }
+
+    buildDancer() {
+        const torso = this.node(null, [0, 0, 0])
+
+        const leftArm = this.buildArm(torso, 1)
+        const rightArm = this.buildArm(torso, -1)
+        const leftLeg = this.buildLeg(torso, 1)
+        const rightLeg = this.buildLeg(torso, -1)
+
+        const neck = this.node(torso, [0, 1.5, 0])
+        const head = this.node(neck, [0, 1, 0])
+
+        return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg }
+    }
 }
