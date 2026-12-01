@@ -1,9 +1,16 @@
 import {
-  FloatingObject,
   generateCylinder,
   generateCylinderObject,
   SceneObject,
 } from "PotatoEngine/src/objects";
+import { rgb } from "PotatoEngine/src/util/color";
+import {
+  PIRATE_MATERIAL_FLAT,
+  PIRATE_MATERIAL_METAL,
+  PIRATE_MATERIAL_SHINY,
+  PIRATE_MATERIAL_WOOD,
+} from "./setup/materials";
+import { colorsPirate } from "./setup/colors";
 
 /**
  * Generate a simple floating barrel
@@ -19,24 +26,18 @@ export function makeBarrel(label) {
   barrelPrim.generateColors(rgb(255, 255, 255));
 
   // TODO: may not want to make the barrel float
-  const floatingBarrel = barrelPrim.toSceneObject(
-    OBJECT_BARREL,
-    FloatingObject,
-    {
-      waterFunction: waterLevel,
-    },
-  );
+  const barrel = barrelPrim.toSceneObject(label);
 
-  floatingBarrel.materialLabel = MATERIAL_WOOD;
-  floatingBarrel.materialLabelSecondary = MATERIAL_FLAT;
-  floatingBarrel.label = label;
+  barrel.materialLabel = PIRATE_MATERIAL_WOOD;
+  barrel.materialLabelSecondary = PIRATE_MATERIAL_FLAT;
+  barrel.label = label;
 
-  floatingBarrel.position = [
+  barrel.position = [
     Math.random() * 60 - 40,
     Math.random() * -20,
     (Math.random() - 0.5) * 60,
   ];
-  floatingBarrel.rotation = [
+  barrel.rotation = [
     Math.random() * 2 * Math.PI,
     Math.random() * 2 * Math.PI,
     Math.random() * 2 * Math.PI,
@@ -44,32 +45,32 @@ export function makeBarrel(label) {
 
   const strap = generateCylinderObject(
     label + "_strap1",
-    colors.steel,
+    colorsPirate.steel,
     32,
     0.9,
     0.2,
   );
-  strap.materialLabel = MATERIAL_METAL;
-  strap.materialLabelSecondary = MATERIAL_SHINY;
+  strap.materialLabel = PIRATE_MATERIAL_METAL;
+  strap.materialLabelSecondary = PIRATE_MATERIAL_SHINY;
   strap.position[2] = 0.7;
 
   const strap2 = generateCylinderObject(
     label + "_strap2",
-    colors.steel,
+    colorsPirate.steel,
     32,
     0.9,
     0.2,
   );
-  strap2.materialLabel = MATERIAL_METAL;
-  strap2.materialLabelSecondary = MATERIAL_SHINY;
+  strap2.materialLabel = PIRATE_MATERIAL_METAL;
+  strap2.materialLabelSecondary = PIRATE_MATERIAL_SHINY;
   strap2.position[2] = -0.7;
 
-  floatingBarrel.lightingCenter = undefined;
+  barrel.lightingCenter = undefined;
   strap.lightingCenter = undefined;
   strap2.lightingCenter = undefined;
 
-  floatingBarrel.addChild(strap);
-  floatingBarrel.addChild(strap2);
+  barrel.addChild(strap);
+  barrel.addChild(strap2);
 
-  return floatingBarrel;
+  return barrel;
 }

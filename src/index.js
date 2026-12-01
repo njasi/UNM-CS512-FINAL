@@ -24,7 +24,8 @@ const { setupInputControls } = require("./setup/controls");
 const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
 const { setupPoseEstimation } = require("./pose")
 const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes")
-const { addSky, updateSky } = require("./setup/sky")
+const { addSky, updateSky } = require("./setup/sky");
+const { SCENE_PIRATE, registerScenePirate } = require("./scenes/pirate");
 
 let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator;
 setupPoseEstimation(
@@ -78,6 +79,7 @@ const cameraCB = flight.setupKeyboardControls(scene);
 
 function registerScenes() {
   registerSceneSimple(scene);
+  registerScenePirate(scene)
 }
 
 function updateScene(dt) {
@@ -122,7 +124,7 @@ async function main() {
   setupInputControls(scene)
 
   // NOTE: switch to simple scene
-  // scene.switchScene(SCENE_SIMPLE)
+  scene.switchScene(SCENE_PIRATE)
 
   makeEditorTabs(scene);
 
