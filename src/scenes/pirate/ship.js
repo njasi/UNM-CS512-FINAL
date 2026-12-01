@@ -57,6 +57,10 @@ export function makeShipBundle() {
   rupee.position = [-224, 870, -100];
   ship.addChild(rupee);
 
+  const rupee2 = makeRupee(OBJECT_SHIP + "_RUPEE2", colorsPirate.greenRupee)
+  rupee2.scale = [50, 100, 100];
+  rupee2.position = [-224, 870, -100];
+  ship.addChild(rupee2);
 
   return {
     object: ship,

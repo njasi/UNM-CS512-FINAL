@@ -1,18 +1,33 @@
 // example simple scene that we can start with
 
-import { generateSphereObject, SceneObject } from "PotatoEngine/src/objects";
+import {
+  generateCylinderObject,
+  generateGridObject,
+  generateSphereObject,
+  SceneObject,
+} from "PotatoEngine/src/objects";
 import { Scene } from "PotatoEngine";
 import { Light } from "PotatoEngine/src/lights";
 import { rgb, rgba } from "PotatoEngine/src/util/color";
 import { RENDER_PASS_BASIC } from "PotatoEngine/src/renderers";
-import { PIRATE_MATERIAL_FLAT, PIRATE_MATERIAL_SHIP } from "./setup/materials";
+import {
+  PIRATE_MATERIAL_AMBIENT_ONLY,
+  PIRATE_MATERIAL_FLAT,
+  PIRATE_MATERIAL_SEA_COMPLETE,
+  PIRATE_MATERIAL_SHIP,
+} from "./setup/materials";
 import { LIGHT_DIRECTIONAL } from "PotatoEngine/src/lights/Light";
 import { MAT_DANCER } from "../../setup/materials";
-import { SHADER_PROGRAM_PHONG } from "../../setup/programs";
+import {
+  SHADER_PROGRAM_PHONG,
+  SHADER_PROGRAM_WATER,
+} from "../../setup/programs";
 import { loadOBJ } from "PotatoEngine/src/objects/loaders";
 import { makeShipBundle } from "./ship";
+import { TexturedMaterial } from "PotatoEngine/src/materials";
 
 export const SCENE_PIRATE = "SCENE_PIRATE";
+export const SCENE_PIRATE_PREVIEW = "SCENE_PIRATE_PREVIEW";
 
 const CAMERA_RADIUS = Math.hypot(4 - 0.2, 11 - 4);
 const ROTATION_RATE = 5000;
@@ -35,6 +50,19 @@ export function registerScenePirate(scene) {
     passes: { [RENDER_PASS_BASIC]: true },
   });
 
+  scene.registerSceneState(SCENE_PIRATE_PREVIEW, {
+    background: rgba(0, 0, 0, 0),
+    rotationX: 0,
+    rotationY: 0,
+    setup: () => ({
+      objects: buildSceneObjects(),
+      lights: buildSceneLights(),
+    }),
+    onEnter: onEnterPreview,
+    update: updatePreview,
+    passes: { [RENDER_PASS_BASIC]: true },
+  });
+
   /**
    * Update function to call every render
    *
@@ -47,10 +75,32 @@ export function registerScenePirate(scene) {
    * @param {number} dt change in time since last frame
    */
   function update(dt) {
-    scene.camera.x =
-      CAMERA_RADIUS * Math.cos(scene.time / ROTATION_RATE) + -0.2;
-    scene.camera.z = CAMERA_RADIUS * Math.sin(scene.time / ROTATION_RATE) + -4;
-    scene.camera.yaw = -scene.time / ROTATION_RATE - Math.PI / 2;
+    if (!scene.camera.free) {
+      scene.camera.x =
+        CAMERA_RADIUS * Math.cos(scene.time / ROTATION_RATE) + -0.2;
+      scene.camera.z =
+        CAMERA_RADIUS * Math.sin(scene.time / ROTATION_RATE) + -4;
+      scene.camera.yaw = -scene.time / ROTATION_RATE - Math.PI / 2;
+    }
+
+    this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE).setTextureExtraUniform(
+      TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
+      "uDisplacementV",
+      scene.time / 45000,
+    );
+  }
+
+  /**
+   * Update function to call every render for the preview
+   *
+   * @param {number} dt change in time since last frame
+   */
+  function updatePreview(dt) {
+    this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE).setTextureExtraUniform(
+      TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
+      "uDisplacementV",
+      scene.time / 45000,
+    );
   }
 }
 
@@ -60,8 +110,19 @@ export function registerScenePirate(scene) {
  * NOTE: in a ray traced scene, lights are also objects
  */
 function buildSceneObjects() {
-  const sphere = generateSphereObject("sampleSphere", rgb(255, 0, 0), 16, 1);
-  sphere.position = [-10, 0, 0];
+  const waterPillar = generateCylinderObject(
+    "water",
+    rgb(255, 255, 255),
+    64,
+    10,
+    20,
+    {
+      segments_h: 32,
+    },
+  );
+  waterPillar.materialLabelSecondary = PIRATE_MATERIAL_AMBIENT_ONLY + "_WATER";
+  waterPillar.position = [0, -10, 1];
+  waterPillar.rotation[0] = Math.PI / 2;
 
   const shipItem = makeShipBundle();
 
@@ -71,9 +132,9 @@ function buildSceneObjects() {
 
   return [
     {
-      object: sphere,
-      programLabel: SHADER_PROGRAM_PHONG,
-      materialLabel: MAT_DANCER,
+      object: waterPillar,
+      programLabel: SHADER_PROGRAM_WATER,
+      materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
     },
     shipItem,
     // {
@@ -109,5 +170,19 @@ function onEnter(scene) {
   scene.camera.z = -11;
   scene.camera.yaw = 0.5;
   scene.camera.pitch = -0.17;
+  scene.camera.free = false;
+  // TODO
+}
+
+/**
+ * function to run when we enter this scene
+ * @param {Scene} scene
+ */
+function onEnterPreview(scene) {
+  scene.camera.x = -37;
+  scene.camera.y = -15;
+  scene.camera.z = -45;
+  scene.camera.yaw = 0.95;
+  scene.camera.pitch = -0.135;
   // TODO
 }

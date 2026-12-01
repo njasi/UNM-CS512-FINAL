@@ -25,7 +25,7 @@ const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
 const { setupPoseEstimation } = require("./pose")
 const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes")
 const { addSky, updateSky } = require("./setup/sky");
-const { SCENE_PIRATE, registerScenePirate } = require("./scenes/pirate");
+const { SCENE_PIRATE, registerScenePirate, SCENE_PIRATE_PREVIEW } = require("./scenes/pirate");
 
 let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator;
 setupPoseEstimation(
@@ -124,7 +124,7 @@ async function main() {
   setupInputControls(scene)
 
   // NOTE: switch to simple scene
-  // scene.switchScene(SCENE_PIRATE)
+  scene.switchScene(SCENE_PIRATE_PREVIEW)
 
   makeEditorTabs(scene);
 

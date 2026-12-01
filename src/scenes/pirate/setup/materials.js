@@ -12,15 +12,27 @@ import {
   vertColor,
   wood,
 } from "PotatoEngine/src/materials/common";
-import { SHADER_PROGRAM_PHONG } from "../../../setup/programs";
-import { PIRATE_TEXTURE_FOAM_COLOR_RAMP, PIRATE_TEXTURE_FOAM_COLOR_RAMP2, PIRATE_TEXTURE_METAL_BUMP, PIRATE_TEXTURE_SEA, PIRATE_TEXTURE_SEA_DISPLACEMENT, PIRATE_TEXTURE_SHIP, PIRATE_TEXTURE_WOOD, PIRATE_TEXTURE_WOOD_BUMP } from "./textures";
+import {
+  SHADER_PROGRAM_PHONG,
+  SHADER_PROGRAM_WATER,
+} from "../../../setup/programs";
+import {
+  PIRATE_TEXTURE_FOAM_COLOR_RAMP,
+  PIRATE_TEXTURE_FOAM_COLOR_RAMP2,
+  PIRATE_TEXTURE_METAL_BUMP,
+  PIRATE_TEXTURE_SEA,
+  PIRATE_TEXTURE_SEA_DISPLACEMENT,
+  PIRATE_TEXTURE_SHIP,
+  PIRATE_TEXTURE_WOOD,
+  PIRATE_TEXTURE_WOOD_BUMP,
+} from "./textures";
 
 // export const SHADER_PROGRAM_PHONG = "phong";
 // export const SHADER_PROGRAM_WATER = "phong_water";
 
 export const PIRATE_MATERIAL_AMBIENT_ONLY = "PIRATE_MATERIAL_AMBIENT_ONLY";
 export const PIRATE_MATERIAL_SHINY = "PIRATE_MATERIAL_SHINY";
-export const PIRATE_MATERIAL_FLAT = "PIRATE_MATERIAL_FLAT"
+export const PIRATE_MATERIAL_FLAT = "PIRATE_MATERIAL_FLAT";
 
 export const PIRATE_MATERIAL_METAL = "PIRATE_MATERIAL_METAL";
 export const PIRATE_MATERIAL_SHIP = "PIRATE_MATERIAL_SHIP";
@@ -33,8 +45,14 @@ export const PIRATE_MATERIAL_SEA_COMPLETE = "PIRATE_MATERIAL_SEA_COMPLETE";
  */
 export function addMaterialsPirate(scene) {
   // phong mats
-  scene.addMaterial(ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY), SHADER_PROGRAM_PHONG);
-  scene.addMaterial(ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY), SHADER_PROGRAM_PHONG);
+  scene.addMaterial(
+    ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY + "_WATER"),
+    SHADER_PROGRAM_WATER,
+  );
+  scene.addMaterial(
+    ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY),
+    SHADER_PROGRAM_PHONG,
+  );
   scene.addMaterial(
     wood(PIRATE_MATERIAL_FLAT, rgb(255, 255, 255)),
     SHADER_PROGRAM_PHONG,
@@ -73,7 +91,6 @@ export function addMaterialsPirate(scene) {
     },
   });
 
-
   const woodMaterial = new TexturedMaterial(PIRATE_MATERIAL_WOOD, {
     [TexturedMaterial.TEXTURE_TYPE_ALBEDO]: {
       textureLabel: PIRATE_TEXTURE_WOOD,
@@ -106,9 +123,7 @@ export function addMaterialsPirate(scene) {
     },
   });
 
-
-  // todo make water shader
-  scene.addMaterial(sea, SHADER_PROGRAM_PHONG);
+  scene.addMaterial(sea, SHADER_PROGRAM_WATER);
   scene.addMaterial(woodMaterial, SHADER_PROGRAM_PHONG);
   scene.addMaterial(metalMaterial, SHADER_PROGRAM_PHONG);
   scene.addMaterial(ship, SHADER_PROGRAM_PHONG);
