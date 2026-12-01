@@ -18,6 +18,41 @@ const shapes = {
     sphere: () => generateSphere(24, 1)
 }
 
+export function buildDancerTemplate() {
+    let dancer = new Dancer({ label: "LABEL-" })
+    let { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
+    torso.addChild(/* scene or ray object for torso */)
+    // ....... (more objects for torso? as many as you like)
+    neck.addChild(/* scene or ray object for neck */)
+    // ....... (more objects for neck, if you want)
+    head.addChild(/* scene or ray object for head */)
+    // ....... (more objects for head, if you want)
+    for (let arm of [leftArm, rightArm]) {
+        arm.shoulder.addChild(/* object for shoulder */) // optional
+        // ..... more, optional
+        arm.bicep.addChild(/* object for bicep */)
+        // ..... more, optional
+        arm.elbow.addChild(/* object for elbow */) // optional
+        // ..... more, optional
+        arm.forearm.addChild(/* object for forearm */)
+        // ..... more, optional
+        arm.wrist.addChild(/* object for wrist/hands */) // optional
+        // ..... more, optional
+    }
+    for (let leg of [leftLeg, rightLeg]) {
+        leg.hip.addChild(/* object for hip */) // optional
+        // ....... more, optional
+        leg.thigh.addChild(/* object for thigh */)
+        // ....... more, optional
+        leg.knee.addChild(/* object for knee */) // optional
+        // ....... more, optional
+        leg.shin.addChild(/* object for shin */)
+        // ....... more, optional
+    }
+
+    return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg }
+}
+
 export function buildBasicDancer() {
     let dancer = new Dancer({ label: "basic-" })
     let { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer
