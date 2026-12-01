@@ -4,7 +4,7 @@ import { generateSphereObject } from "PotatoEngine/src/objects";
 import { SHADER_PROGRAM_PHONG } from "../setup/programs";
 import { Scene } from "PotatoEngine";
 import { Light } from "PotatoEngine/src/lights";
-import { buildDancer } from "../dancer/model";
+import { buildBasicDancer } from "../dancer/model";
 import { rgb, rgba } from "PotatoEngine/src/util/color";
 import { MAT_DANCER } from "../setup/materials";
 import { RENDER_PASS_BASIC } from "PotatoEngine/src/renderers";
@@ -41,7 +41,7 @@ function buildSimpleSceneObjects() {
 
   // TODO: seems like dancer is entangled with the other logic, unsure how to seperate it
   // maybe just messily tacking the dancer onto the scene object would work
-  // const dancer = buildDancer();
+  // const dancer = buildBasicDancer();
 
   return [
     {
