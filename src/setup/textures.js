@@ -1,6 +1,7 @@
 import { Scene } from "PotatoEngine";
 import { Texture2DArray } from "PotatoEngine/src/materials";
 import { ProceduralMaterialRenderPass } from "PotatoEngine/src/renderers";
+import { addTexturesPirate } from "../scenes/pirate/setup/textures";
 
 export const IMAGE_TEXTURE_SET = "textureSet";
 export const PROCEDURAL_TEXTURE_SET =
@@ -11,6 +12,11 @@ export const PROCEDURAL_TEXTURE_SET =
  * @param {Scene} scene
  */
 export function addTextures(scene) {
+  // scene specific textures
+  addTexturesPirate(scene);
+
+
+
   let textureSet = new Texture2DArray(scene.gl, 1024, 1024, 64, {
     label: IMAGE_TEXTURE_SET,
   });
