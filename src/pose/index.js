@@ -53,17 +53,19 @@ export function setupPoseEstimation(
         /*modelSelect.onchange = (event) => {
             userPoseCanvas.poseEstimator.load(event.target.value)
         }*/
+
+        let userPoseCanvas, videoPoseCanvas
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)
             thresholdValue.innerHTML = val
-            userPoseCanvas.poseEstimator.threshold = val
+            if (userPoseCanvas) userPoseCanvas.poseEstimator.threshold = val
+            //if (videoPoseCanvas) videoPoseCanvas.poseEstimator.threshold = val
         }
-
-        let userPoseCanvas, videoPoseCanvas
         smoothingSlider.onchange = (event) => {
             let val = Number(event.target.value)
             smoothingValue.innerHTML = val
             if (userPoseCanvas) userPoseCanvas.smoothing = val
+            //if (videoPoseCanvas) videoPoseCanvas.smoothing = val
         }
         camSelect.onchange = (event) => {
             let deviceId = event?.target?.value

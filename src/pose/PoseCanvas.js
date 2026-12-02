@@ -3,7 +3,7 @@ import { drawPosePoints } from "./utils.js"
 
 import { PoseEstimator } from "./PoseEstimator.js"
 
-//import { ALL_FORMATS, Input, UrlSource, VideoSampleSink } from 'mediabunny';
+import { ALL_FORMATS, Input, UrlSource, VideoSampleSink } from "mediabunny"
 
 class PoseCanvas {
     constructor(canvasId, videoId) {
@@ -23,9 +23,8 @@ class PoseCanvas {
         this.video.onloadedmetadata = () => {
             this.resizeCanvas(this.video.videoWidth, this.video.videoHeight)
         }
-        this.video.onloadeddata = () => {
-            this.video.play()
-        }
+
+        this.poseEstimator = new PoseEstimator()
 
         this.smooth = {}
         this.mirror = true
@@ -67,7 +66,7 @@ class PoseCanvas {
                 })
             }
 
-            this.onPoseChange()
+            if (this.onPoseChange) this.onPoseChange()
         }
     }
 }
@@ -76,15 +75,19 @@ export class PoseLiveCanvas extends PoseCanvas {
     constructor(canvasId, videoId, srcObject) {
         super(canvasId, videoId)
 
-        this.video.autoplay = true
-        this.video.muted = true
-
         if (!(srcObject instanceof MediaStream)) {
             throw new Error("No MediaStream available.")
         }
+
+        this.video.autoplay = true
+        this.video.muted = true
+
+        this.video.onloadeddata = () => {
+            this.video.play()
+        }
+
         this.setSrcObject(srcObject)
 
-        this.poseEstimator = new PoseEstimator()
         this.poseEstimator.load().then(() => {
             this.startDrawing()
         })
@@ -143,34 +146,129 @@ export class PoseVideoCanvas extends PoseCanvas {
             }
         }
 
-        //this.video.src = src
-        this.preprocessVideo(src)
-        ////////////////////////////////
-        //this.video.autoplay = true
-        //this.video.muted = true
-        //this.video.srcObject = src
-        ////////////////////////////////
+        this.video.loop = true
+
+        this.poseEstimator.threshold = 0.8
+
+        this.setSrc(src)
+    }
+
+    async setSrc(src) {
+        await this.preprocessVideo(src)
+        this.video.src = src
     }
 
     async preprocessVideo(url) {
-        /*using input = new Input({
+        if (!this.poseEstimator.isLoaded()) {
+            await this.poseEstimator.load()
+        }
+
+        using input = new Input({
             formats: ALL_FORMATS,
-            source: new UrlSource(url),
-        });
+            source: new UrlSource(url)
+        })
+        const duration = await input.computeDuration()
 
-        const videoTrack = await input.getPrimaryVideoTrack();
-        if (!videoTrack) throw new Error('No video track found');
+        const videoTrack = await input.getPrimaryVideoTrack()
 
-        const sink = new VideoSampleSink(videoTrack);
+        if (!videoTrack) throw new Error("No video track found")
 
+        const width = await videoTrack.getDisplayWidth()
+        const height = await videoTrack.getDisplayHeight()
+        if (
+            this.hiddenCanvas.width !== width ||
+            this.hiddenCanvas.height !== height
+        ) {
+            this.hiddenCanvas.width = width
+            this.hiddenCanvas.height = height
+            this.canvas.width = width
+            this.canvas.height = height
+        }
+
+        let dancer = {
+            torso: { rotation: [0, 0, 0] },
+            neck: { rotation: [0, 0, 0] },
+            leftArm: {
+                shoulder: { rotation: [0, 0, 0] },
+                elbow: { rotation: [0, 0, 0] }
+            },
+            rightArm: {
+                shoulder: { rotation: [0, 0, 0] },
+                elbow: { rotation: [0, 0, 0] }
+            },
+            leftLeg: {
+                hip: { rotation: [0, 0, 0] },
+                knee: { rotation: [0, 0, 0] }
+            },
+            rightLeg: {
+                hip: { rotation: [0, 0, 0] },
+                knee: { rotation: [0, 0, 0] }
+            }
+        }
+        let prevData
+
+        let _time = Date.now()
+        const sink = new VideoSampleSink(videoTrack)
         // Iterates and decodes frames sequentially at maximum hardware speed
         for await (const sample of sink.samples()) {
             // sample is a VideoSample wrapping a GPU-backed VideoFrame
-            // Draw to WebGL/WebGPU, pass to ML model, or copy pixels:
-            // const frame = sample.toVideoFrame();
-            
+            const frame = sample.toVideoFrame()
+            this.hiddenCtx.drawImage(frame, 0, 0)
+            let pose = await this.poseEstimator.estimate(
+                this.hiddenCanvas,
+                frame.timestamp
+            )
+            if (pose) {
+                this.ctx.drawImage(frame, 0, 0)
+                this.draw(pose)
+                getNodeInfo(pose, this.smooth, {
+                    mirror: this.mirror,
+                    smoothing: this.smoothing,
+                    invertDepth: this.invertDepth
+                })
+                applyPose(dancer, this.smooth, {
+                    rotateTorso: this.rotateTorso
+                })
+                let data = this.getRotationData(dancer)
+                if (!prevData) {
+                    // create new vttcue
+                    //console.log("new cue")
+                    prevData = data
+                } else {
+                    for (let i = 0; i < data.length; i++) {
+                        if (Math.abs(prevData[i] - data[i]) > 0.1) {
+                            //console.log("new cue")
+                            prevData = data
+                            break
+                        }
+                    }
+                    //console.log("no cue")
+                }
+            }
+
             // CRITICAL: Always close samples/frames immediately to prevent GPU memory exhaustion
-            sample.close();
-        }*/
+            frame.close()
+            sample.close()
+        }
+
+        // reset smooth
+        this.smooth = {}
+        console.log(
+            `Preprocessing speed: ${(((Date.now() - _time) / 1000 / duration) * 100).toFixed(0)}% of original time`
+        )
+    }
+
+    getRotationData(dancer) {
+        let data = []
+        Object.values(dancer).map((val1) => {
+            if (val1.rotation) {
+                data.push(...val1.rotation)
+            } else {
+                Object.values(val1).map((val2) => {
+                    data.push(...val2.rotation)
+                })
+            }
+        })
+        return data
     }
 }
