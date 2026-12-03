@@ -3,15 +3,22 @@ const SONG_VIDEOS = {
     SCENE_SIMPLE:         "./src/dancer/savedDances/Samba.mp4",
     SCENE_PIRATE_PREVIEW: "./src/dancer/savedDances/SoulTrain.mp4",
     SCENE_PIRATE:         "./src/dancer/savedDances/SoulTrain.mp4",
+    SCENE_TV_PREVIEW:     "./src/dancer/savedDances/Gabber.mp4",
+    SCENE_TV:             "./src/dancer/savedDances/Gabber.mp4",
+    SCENE_MODERN_PREVIEW: "./src/dancer/savedDances/Modern.mp4",
+    SCENE_MODERN:         "./src/dancer/savedDances/Modern.mp4",
 }
 
 let currentScene
 
-export function updateSongVideo(sceneName) {
+export function updateSongVideo(scene) {
+    let sceneName = scene.currentSceneState
     if (sceneName === currentScene) return
     currentScene = sceneName
     const src = SONG_VIDEOS[sceneName]
     if (!src) return
+
+    if(scene.videoPoseCanvas) scene.videoPoseCanvas.setSrc(src)
 
     const video = document.getElementById("video2")
     video.srcObject = null

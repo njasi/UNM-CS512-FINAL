@@ -56,6 +56,9 @@ export function registerScenePirate(scene) {
       lights: buildSceneLights(),
     }),
     onEnter,
+    onExit: (scene)=>{  if(scene.scoreKeeper) {
+      scene.scoreKeeper.stop()
+    }},
     update,
     passes: {
       [RENDER_PASS_BASIC]: true,
@@ -212,6 +215,9 @@ function buildSceneLights() {
 function onEnter(scene) {
   if (scene.userPoseCanvas) {
     scene.userPoseCanvas.dancer = dancer;
+  }
+  if(scene.scoreKeeper) {
+    scene.scoreKeeper.start()
   }
   scene.camera.x = -4;
   scene.camera.y = -7;

@@ -1,12 +1,23 @@
 import { Scene } from "PotatoEngine";
-import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
-import { SCENE_TEAPOT_VOID, SCENE_TEAPOT_VOID_PREVIEW } from "../../scenes/teapot";
+import {
+  SCENE_PIRATE,
+  SCENE_PIRATE_PREVIEW,
+  SCENE_SIMPLE,
+  SCENE_STAGE,
+} from "../../scenes";
+import {
+  SCENE_TEAPOT_VOID,
+  SCENE_TEAPOT_VOID_PREVIEW,
+} from "../../scenes/teapot";
+import { createAudioManager } from "./audio";
+import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
+import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
 
 const MENU_ITEMS = [
   {
-    title: "Demo Scene",
-    subtitle: "See a demo...",
-    difficulty: "????",
+    title: "Dalila",
+    subtitle: "Samba no Pé",
+    difficulty: "Easy",
     number: "00",
     id: SCENE_SIMPLE,
     gameId: SCENE_SIMPLE,
@@ -14,7 +25,7 @@ const MENU_ITEMS = [
   },
   {
     title: "Pirate Party",
-    subtitle: "Turn into an Amorphus Blob",
+    subtitle: "Rosie Perez, Soul Train Legend",
     difficulty: "Easy",
     number: "01",
     id: SCENE_PIRATE_PREVIEW,
@@ -22,15 +33,48 @@ const MENU_ITEMS = [
     selected: true,
   },
   {
-    title: "Utah a Little Teapot",
-    subtitle: "idk bro lol",
-    difficulty: "Easy",
+    title: "Jellyous",
+    subtitle: "......",
+    difficulty: "Hard",
     number: "02",
-    id: SCENE_TEAPOT_VOID_PREVIEW,
-    gameId: SCENE_TEAPOT_VOID,
+    id: SCENE_STAGE,
+    gameId: SCENE_STAGE,
     selected: false,
   },
+  {
+    title: "Madrone",
+    subtitle: "Beautiful Modern Flow",
+    difficulty: "Very Hard",
+    number: "03",
+    id: SCENE_MODERN_PREVIEW,
+    gameId: SCENE_MODERN,
+    selected: false,
+  },
+  {
+    title: "SchnipselTerror",
+    subtitle: "Gabber Like a Boss",
+    difficulty: "Brutal",
+    number: "04",
+    id: SCENE_TV_PREVIEW,
+    gameId: SCENE_TV,
+    selected: false,
+  },
+  {
+    title: "Utah a Little Teapot",
+    subtitle: "UT-eapot-AH",
+    difficulty: "Easy",
+    number: "05",
+    id: SCENE_TEAPOT_VOID_PREVIEW,
+    gameId: SCENE_TEAPOT_VOID,
+  },
 ];
+
+const audioControl = createAudioManager(document.getElementById("video2"), {
+  initialVolume: 1.0,
+  backgroundVolume: 0.2,
+  duration: 1500,
+  fadeDuration: 3000,
+});
 
 /**
  * Create a single button for the song selector
@@ -64,10 +108,10 @@ function createSongButton(
 /**
  * Create and add song selection buttons to the menu
  * @param {HTMLElement} target parent element of the buttons (docujent will work)
- * @param {Scene} scene 
+ * @param {Scene} scene
  * @param {Function} switchPreviewCb callback to call to switch between scenes
  */
-export function setupMenuButtons(switchPreviewCb,scene,target = document) {
+export function setupMenuButtons(switchPreviewCb, scene, target = document) {
   const selectedDanceName = document.getElementById("selected-scene-name");
   const playingTrack = document.getElementById("playing-track");
   let innerHTML = "";
@@ -90,6 +134,7 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
       selectedSongGameId = songConfig.gameId;
       selectedDanceName.innerHTML = songConfig.title;
       playingTrack.innerHTML = songConfig.title;
+      audioControl.play();
     }
   }
 
@@ -98,6 +143,7 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
 
   [...document.getElementsByClassName("scene-card")].forEach((e) => {
     e.addEventListener("click", (e) => {
+      audioControl.play();
       document.getElementById(selectedSongId).classList.remove("selected");
       e.currentTarget.classList.add("selected");
 
@@ -115,16 +161,19 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
   });
 
   document.getElementById("start-dance").addEventListener("click", (event) => {
+    audioControl.destroy();
+    document.getElementById("video2").volume = 1;
     switchPreviewCb(selectedSongGameId);
     document.getElementById("demo").classList.add("in-game");
-    scene.state = "GAME" 
+    scene.state = "GAME";
   });
 
   document
     .getElementById("return-to-menu")
     .addEventListener("click", (event) => {
+      audioControl.play();
       switchPreviewCb(selectedSongId);
       document.getElementById("demo").classList.remove("in-game");
-      scene.state = "MENU" 
+      scene.state = "MENU";
     });
 }

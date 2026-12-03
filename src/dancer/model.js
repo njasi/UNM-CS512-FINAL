@@ -12,6 +12,8 @@ import {
   generateCylinder,
 } from "PotatoEngine/src/objects/primitives";
 import { rgb } from "PotatoEngine/src/util/color";
+import { RayObject } from "PotatoEngine/src/objects";
+import { RayRenderPass } from "PotatoEngine/src/renderers";
 
 const grey = rgb(230, 230, 230);
 
@@ -23,6 +25,23 @@ const shapes = {
       bulge: 0.25,
       segments_h: 8,
     }),
+};
+
+const rayShapes = {
+  cube: {
+    type: RayObject.OBJECT_TYPE_CUBE,
+    halfSize: 1,
+  },
+  sphere: {
+    type: RayObject.OBJECT_TYPE_SPHERE,
+    radius: 1,
+  },
+  cylinder: {
+    type: RayObject.OBJECT_TYPE_CYLINDER,
+    radius: 1,
+    height: 1,
+    bulge: 0.25,
+  },
 };
 
 export function buildDancerTemplate() {
@@ -66,10 +85,11 @@ export function buildDancerTemplate() {
  * @param {undefined} [options.materialLabel=undefined]
  * @param {undefined} [options.secondaryMaterialLabel=undefined]
  * @param {undefined} [options.programLabel=undefined]
+ * @param {undefined} [options.ray=undefined]
  * @returns
  */
 export function buildBasicDancer(options = {}) {
-  let dancer = new Dancer({ label: "basic-" });
+  let dancer = new Dancer({ label: "basic-", ...options });
   let { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer;
   torso.addChild(
     dancer.makePart("cube", {
@@ -164,8 +184,8 @@ export function buildBasicDancer(options = {}) {
  */
 export function buildCylinderDancer(options = {}) {
   const { headItem = null, ...partOptions } = options;
-
-  const dancer = new Dancer({ label: "cylinder-" });
+  const dancer = new Dancer({ label: "cylinder-", ...options });
+  
   const { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer;
 
   const verticalCylinder = (position, radius, length, extra = {}) =>
@@ -251,7 +271,7 @@ export function buildCylinderDancer(options = {}) {
 export class Dancer {
   constructor(options = {}) {
     this.options = options;
-
+    this.ray = options.ray ?? false;
     this.partCount = 0;
     this.buildDancer();
   }
@@ -260,17 +280,45 @@ export class Dancer {
     return `${this.options.label !== undefined ? this.options.label : ""}dancer-${this.partCount++}`;
   }
 
-  makePart(shape, options) {
+  makePart(shape, options = {}) {
+    const label = this.getLabel();
+    const partOptions = {
+      programLabel: this.options.programLabel,
+      materialLabel: this.options.materialLabel,
+      materialLabelSecondary:
+        this.options.materialLabelSecondary ??
+        this.options.secondaryMaterialLabel,
+      passes: this.options.passes,
+      ...options,
+    };
+    if (
+      options.secondaryMaterialLabel !== undefined &&
+      options.materialLabelSecondary === undefined
+    ) {
+      partOptions.materialLabelSecondary = options.secondaryMaterialLabel;
+    }
+    if (this.ray) {
+      const { type, ...geometry } = rayShapes[shape];
+      let ro = new RayObject(label, type, {
+        ...geometry,
+        ...partOptions,
+        faces: partOptions.faces ?? 0,
+        passes: [RayRenderPass.RENDER_PASS_RAY],
+      });
+      return ro;
+    }
     const prim = shapes[shape]();
     prim.generateColors(grey);
-    return prim.toSceneObject(this.getLabel(), undefined, options);
+    return prim.toSceneObject(label, undefined, partOptions);
   }
 
   node(parent, position) {
     const pivot = this.makePart("cube", {
       position,
+      scale: [1, 1, 1],
       shouldDraw: false,
     });
+    if (this.ray) pivot.passes = [];
     parent?.addChild(pivot);
     return pivot;
   }

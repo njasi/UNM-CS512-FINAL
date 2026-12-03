@@ -15,23 +15,25 @@ const { addMaterials } = require("./setup/materials");
 const { addTextures } = require("./setup/textures");
 const { initSceneObjects } = require("./objects");
 const {
-  addPrograms,
-  SHADER_PROGRAM_RAY,
-  SHADER_PROGRAM_PHONG,
-} = require("./setup/programs");
+    addPrograms,
+    SHADER_PROGRAM_RAY,
+    SHADER_PROGRAM_PHONG
+} = require("./setup/programs")
 
-const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
-const { setupPoseEstimation } = require("./pose");
-const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes");
-const { addSky, updateSky } = require("./setup/sky");
-const { updateSongVideo } = require("./setup/songVideos");
+const { cacheOBJ } = require("PotatoEngine/src/objects/loaders")
+const { setupPoseEstimation } = require("./pose")
+const { registerSceneSimple, SCENE_SIMPLE, registerSceneStage } = require("./scenes")
+const { addSky, updateSky } = require("./setup/sky")
+const { updateSongVideo } = require("./setup/songVideos")
 const {
   SCENE_PIRATE,
   registerScenePirate,
   SCENE_PIRATE_PREVIEW,
 } = require("./scenes/pirate");
+const { registerSceneTV } = require("./scenes/tv")
+const { registerSceneModern } = require("./scenes/modern")
 const { setupInputControls } = require("./setup/interface");
-const { setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
+const { hideShadow, setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
 const { rgba } = require("PotatoEngine/src/util/color");
 const { registerSceneTeapot } = require("./scenes/teapot");
 
@@ -59,6 +61,9 @@ function registerScenes() {
   registerSceneSimple(scene);
   registerScenePirate(scene);
   registerSceneTeapot(scene);
+  registerSceneStage(scene)
+  registerSceneTV(scene)
+  registerSceneModern(scene)
 }
 
 const demoWrapper = document.getElementById("canvas-wrapper");
@@ -69,24 +74,21 @@ const demoWrapper = document.getElementById("canvas-wrapper");
 function updateScene(dt) {
   requestAnimationFrame(scene.render);
 
-  //////////////////////////////////////////
-  // TODO replace score with actual score //
-  // and choose good colors lol           //
-  //////////////////////////////////////////
-
   if (scene.state === "GAME") {
-    const score = Math.abs(Math.sin(scene.time / 10000));
+    const score = scene.scoreKeeper.totalScore
 
     setInterpolatedInnerShadow(demoWrapper, score, [255, 0, 0], [0, 0, 255], {
       blur: 200,
       spread: -1,
     });
+  } else {
+    hideShadow(demoWrapper)
   }
 
   syncProperties();
   cameraCB(dt);
   updateSky(scene.userPoseCanvas?.dancer);
-  updateSongVideo(scene.currentSceneState);
+  updateSongVideo(scene);
 }
 
 scene.setUpdateCB(updateScene);
@@ -106,28 +108,26 @@ async function initDancingTM() {
     "video2",
     "videocanvas2",
     "webCamera",
-    "poseEstimationModel",
     "threshold",
     "threshold-value",
     "smoothing",
     "smoothing-value",
   );
 
-  const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
+  // const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
+  const { scoreKeeper, videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
 
   if (dancer) {
     userPoseCanvas.dancer = dancer;
   }
 
   // slap it into the scene for simplicity sake
+  scene.scoreKeeper = scoreKeeper;
   scene.userPoseCanvas = userPoseCanvas;
+  scene.videoPoseCanvas = videoPoseCanvas;
 
   const video1 = document.getElementById("video1");
   const video2 = document.getElementById("video2");
-  const glcanvas = document.getElementById("glcanvas");
-  const videorow = document.getElementById("video-row");
-  const maincanvas = document.getElementById("main-canvas");
-  const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0];
 
   for (const video of [video1, video2]) {
     video.addEventListener("loadedmetadata", () => {
@@ -138,19 +138,6 @@ async function initDancingTM() {
     });
     updateWebcamAspect(video);
   }
-
-  const onresize = () => {
-    const bbox1 = video1.getBoundingClientRect();
-    const bbox2 = glcanvas.getBoundingClientRect();
-
-    videorow.style.height = `${bbox1.height}px`;
-    maincanvas.style.top = `${bbox1.height}px`;
-    canvwrapper.style.height = `${bbox1.height + bbox2.height}px`;
-  };
-
-  video1.onresize = onresize;
-  document.body.onresize = onresize;
-  onresize();
 
   return { videoPoseCanvas, userPoseCanvas, poseEstimator };
 }

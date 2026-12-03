@@ -299,22 +299,20 @@ function getVectors(dancer) {
 }
 
 // compare two dancer reference frames
-export function comparePoses(dancer1, dancer2) {
+export function comparePoses(videoDancer, userDancer) {
     // get node frame-specific vectors for direction of rotation to compare and score
-    let vectors1 = getVectors(dancer1)
-    let vectors2 = getVectors(dancer2)
+    let vD = getVectors(videoDancer)
+    let uD = getVectors(userDancer)
 
     let similarity = 0,
         scores = {},
         count = 0
-    for (let limb in vectors1) {
-        if (vectors2[limb]) {
-            // compare cosine of angle between limbs
-            scores[limb] = (1 + dot(vectors1[limb], vectors2[limb])) / 2
-            similarity += scores[limb]
-            count++
-        }
+    for (let limb in vD) {
+        // compare cosine of angle between limbs
+        scores[limb] = (1 + dot(vD[limb], uD[limb])) / 2
+        similarity += scores[limb]
+        count++
     }
 
-    if (count > 0) return { scores, total: similarity / count }
+    if (count > 0) return { scores, average: similarity / count }
 }

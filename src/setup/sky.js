@@ -11,6 +11,10 @@ function skyForScene(name) {
         case "SCENE_SIMPLE":         return 0
         case "SCENE_PIRATE_PREVIEW": return 1
         case "SCENE_PIRATE":         return 1
+        case "SCENE_TV_PREVIEW":     return 4
+        case "SCENE_TV":             return 4
+        case "SCENE_MODERN_PREVIEW": return 3
+        case "SCENE_MODERN":         return 3
         default:                     return 0
     }
 }
@@ -98,9 +102,9 @@ export function updateSky(dancer) {
     if (handR) skyProgram.uniforms.u_skyVec1 = handR
 
     // empty until a scene has been switched to, so number keys still work before that
-    if (sceneRef.currentSceneState) {
-        skyProgram.uniforms.u_skyState = skyForScene(sceneRef.currentSceneState)
-    }
+    const forced = localStorage.getItem("skyCase")
+    if (forced !== null) skyProgram.uniforms.u_skyState = Number(forced)
+    else if (sceneRef.currentSceneState) skyProgram.uniforms.u_skyState = skyForScene(sceneRef.currentSceneState)
 }
 
 /** file picker + player in the bottom left, plays any audio or video file's sound */
