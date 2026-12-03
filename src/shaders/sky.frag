@@ -577,53 +577,6 @@ vec4 sky(Ray ray) {
       break;
     }
     case 1: {
-      // white stripes, rotated 45 degrees
-      float k = 0.8;
-      float rs = 5.0;
-      float cd = 1.0-distance(u_skyVec0,u_skyVec1)*0.01;
-      float rb = bass*.5;
-      float oh = highs;
-      rb+=rb;
-      oh+=oh;
-      vec2 rsuv = rotate2d(suv,rb,vec2(oh));      
-      vec2 resol = vec2(rsuv.x*u_skyVec0.y*.8,rsuv.y*u_skyVec1.y*.8);
-      float stripesr = 1.0-(Osc(resol, rs, vec2(0.0)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.0)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
-      float stripesg = 1.0-(Osc(resol, rs, vec2(0.2)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.2)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
-      float stripesb = 1.0-(Osc(resol, rs, vec2(0.4)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.4)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
-      float nb = psrdnoise(uv * 20.0*bass, vec2(0.0), 0.0, g);     
-      vec3 rc = red   * stripesr;
-      vec3 gc = green * stripesg;
-      vec3 bc = blue  * stripesb;
-      vec3 rgb = rc + gc + bc;
-      Palette bg = PAL5;
-      bg.d += vec3(0.1 * sin(u_time));
-      bg.a += vec3(0.05 * sin(u_time));//a and b must match for this shrinking
-      bg.b -= vec3(0.05 * abs(sin(u_time)));//a and b must match for this shrinking
-      bg.c += vec3(0.0002 * sin(u_time));
-      color = bias(palette(bass*(nb*.5),bg)*abs(u_skyVec0.x)+rgb,(bass*highs)*.9);
-      break;
-    }
-   case 2: {
-      // white stripes, rotated 45 degrees
-      float k = 0.8;
-      float rs = 3.0;
-      float cd = 1.0-distance(u_skyVec0,u_skyVec1)*0.01;
-      float kr = 0.0;
-      vec2 kal = abs(suv - 0.5);
-      vec2 rot = rotate2d(kal, radians(mod(u_time*2.0, 360.0)), vec2(0.0,0.0));
-      vec2 resol = vec2(rot.x*cd*.35*u_skyVec0.y,rot.y*cd*.35*u_skyVec1.y);
-      float stripesr = 1.0-(Osc(resol, rs, vec2(0.0), 0.0, vec2(0.0), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.0)*cd, 1.57, vec2(0.0), k, 0.48, 0.51));  
-      float stripesg = 1.0-(Osc(resol, rs, vec2(0.2)*bass, 0.0, vec2(0.0), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.2)*highs, 1.57, vec2(0.0), k, 0.48, 0.51));  
-      float stripesb = 1.0-(Osc(resol, rs, vec2(0.4)*bass, 0.0, vec2(0.0), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.4)*highs, 1.57, vec2(0.0), k, 0.48, 0.51));  
-      vec3 rc = red   * stripesr;
-      vec3 gc = green * stripesg;
-      vec3 bc = blue  * stripesb;
-      vec3 rgb = ((rc + gc + bc)*bass)+(rc + gc + bc)*.5;
-      vec3 rgb2 = vec3(1.0)-rgb;
-      if(flip){color = rgb2;}else{color=rgb;}      
-      break;
-    }
-    case 3: {
       // audio: in the Fuse patch all three came from the Meter's Level
       float starBounce = bass+highs/2.0;
       float orbSize    = bass+highs;
@@ -687,6 +640,58 @@ vec4 sky(Ray ray) {
       float n2  = clamp(gn[1], -1.0, 1.0) + amp;
 
       color = stars * (1.0 - orb) + 0.7 * (orb * 0.7 + n2 * 0.99 * orb)+skyBlue;
+      break;
+    }
+    case 2: {
+      // white stripes, rotated 45 degrees
+      float k = 0.8;
+      float rs = 5.0;
+      float cd = 1.0-distance(u_skyVec0,u_skyVec1)*0.01;
+      float rb = bass*.5;
+      float oh = highs;
+      rb+=rb;
+      oh+=oh;
+      vec2 rsuv = rotate2d(suv,rb,vec2(oh));      
+      vec2 resol = vec2(rsuv.x*u_skyVec0.y*.8,rsuv.y*u_skyVec1.y*.8);
+      float stripesr = 1.0-(Osc(resol, rs, vec2(0.0)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.0)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
+      float stripesg = 1.0-(Osc(resol, rs, vec2(0.2)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.2)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
+      float stripesb = 1.0-(Osc(resol, rs, vec2(0.4)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.4)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
+      float nb = psrdnoise(uv * 20.0*bass, vec2(0.0), 0.0, g);     
+      vec3 rc = red   * stripesr;
+      vec3 gc = green * stripesg;
+      vec3 bc = blue  * stripesb;
+      vec3 rgb = rc + gc + bc;
+      Palette bg = PAL5;
+      bg.d += vec3(0.1 * sin(u_time));
+      bg.a += vec3(0.05 * sin(u_time));//a and b must match for this shrinking
+      bg.b -= vec3(0.05 * abs(sin(u_time)));//a and b must match for this shrinking
+      bg.c += vec3(0.0002 * sin(u_time));
+      color = bias(palette(bass*(nb*.5),bg)*abs(u_skyVec0.x)+rgb,(bass*highs)*.9);
+      break;
+    }
+    case 3: {
+      vec2 m = Mirror(uv * 2.0 * (distance(u_skyVec0, u_skyVec1) * 0.3));
+      color = palette(m.x + m.y, PAL4);
+      break;
+    }
+   case 4: {
+      // white stripes, rotated 45 degrees
+      float k = 0.8;
+      float rs = 3.0;
+      float cd = 1.0-distance(u_skyVec0,u_skyVec1)*0.01;
+      float kr = 0.0;
+      vec2 kal = abs(suv - 0.5);
+      vec2 rot = rotate2d(kal, radians(mod(u_time*2.0, 360.0)), vec2(0.0,0.0));
+      vec2 resol = vec2(rot.x*cd*.35*u_skyVec0.y,rot.y*cd*.35*u_skyVec1.y);
+      float stripesr = 1.0-(Osc(resol, rs, vec2(0.0), 0.0, vec2(0.0), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.0)*cd, 1.57, vec2(0.0), k, 0.48, 0.51));  
+      float stripesg = 1.0-(Osc(resol, rs, vec2(0.2)*bass, 0.0, vec2(0.0), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.2)*highs, 1.57, vec2(0.0), k, 0.48, 0.51));  
+      float stripesb = 1.0-(Osc(resol, rs, vec2(0.4)*bass, 0.0, vec2(0.0), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.4)*highs, 1.57, vec2(0.0), k, 0.48, 0.51));  
+      vec3 rc = red   * stripesr;
+      vec3 gc = green * stripesg;
+      vec3 bc = blue  * stripesb;
+      vec3 rgb = ((rc + gc + bc)*bass)+(rc + gc + bc)*.5;
+      vec3 rgb2 = vec3(1.0)-rgb;
+      if(flip){color = rgb2;}else{color=rgb;}      
       break;
     }
     default:
