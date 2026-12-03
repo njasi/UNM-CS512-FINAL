@@ -9,7 +9,11 @@ import {
 import { Scene } from "PotatoEngine";
 import { Light } from "PotatoEngine/src/lights";
 import { rgb, rgba } from "PotatoEngine/src/util/color";
-import { RENDER_PASS_BASIC } from "PotatoEngine/src/renderers";
+import {
+  RayRenderPass,
+  RENDER_PASS_BASIC,
+  RENDER_PASS_TRANSPARENT,
+} from "PotatoEngine/src/renderers";
 import {
   PIRATE_MATERIAL_AMBIENT_ONLY,
   PIRATE_MATERIAL_FLAT,
@@ -50,7 +54,11 @@ export function registerScenePirate(scene) {
     }),
     onEnter,
     update,
-    passes: { [RENDER_PASS_BASIC]: true },
+    passes: {
+      [RENDER_PASS_BASIC]: true,
+      [RENDER_PASS_TRANSPARENT]: false,
+      [RayRenderPass.RENDER_PASS_RAY]: false,
+    },
   });
 
   scene.registerSceneState(SCENE_PIRATE_PREVIEW, {
@@ -63,7 +71,11 @@ export function registerScenePirate(scene) {
     }),
     onEnter: onEnterPreview,
     update: updatePreview,
-    passes: { [RENDER_PASS_BASIC]: true },
+    passes: {
+      [RENDER_PASS_BASIC]: true,
+      [RENDER_PASS_TRANSPARENT]: false,
+      [RayRenderPass.RENDER_PASS_RAY]: false,
+    },
   });
 
   /**
@@ -112,7 +124,9 @@ export function registerScenePirate(scene) {
  *
  * NOTE: in a ray traced scene, lights are also objects
  */
-function buildSceneObjects() {
+function buildSceneObjects(preview = false) {
+  const items = [];
+
   const waterPillar = generateCylinderObject(
     "water",
     rgb(255, 255, 255),
@@ -127,35 +141,37 @@ function buildSceneObjects() {
   waterPillar.position = [0, -10, 1];
   waterPillar.rotation[0] = Math.PI / 2;
 
-  dancer = buildBasicDancer();
-  dancer.torso.position = [14, 11, 30];
+  items.push({
+    object: waterPillar,
+    programLabel: SHADER_PROGRAM_WATER,
+    materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+  });
 
   const shipItem = makeShipBundle();
 
-  // TODO: seems like dancer is entangled with the other logic, unsure how to seperate it
-  // maybe just messily tacking the dancer onto the scene object would work
-  // const dancer = buildDancer();
+  dancer = buildBasicDancer({
+    materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+    materialLabelSecondary: PIRATE_MATERIAL_AMBIENT_ONLY,
+    programLabel: SHADER_PROGRAM_WATER
+  });
+  if (preview) {
+    dancer.torso.position = [14, 11, 30];
+    items.push([
+      {
+        object: dancer.torso,
+        programLabel: SHADER_PROGRAM_WATER,
+        materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+        options: { addChildren: true },
+      },
+    ]);
+  } else {
+    dancer.torso.scale = [50, 50, 50];
+    shipItem.object.addChild(dancer.torso);
+  }
 
-  return [
-    {
-      object: waterPillar,
-      programLabel: SHADER_PROGRAM_WATER,
-      materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
-    },
-    {
-      object: dancer.torso,
-      programLabel: SHADER_PROGRAM_WATER,
-      materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
-      options: { addChildren: true },
-    },
-    shipItem,
-    // {
-    //   object: dancer.torso,
-    //   programLabel: SHADER_PROGRAM_PHONG,
-    //   materialLabel: "dancer",
-    //   options: { addChildren: true },
-    // },
-  ];
+  items.push(shipItem);
+
+  return items;
 }
 
 /**
