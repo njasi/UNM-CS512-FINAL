@@ -6,5 +6,5 @@ import { setupMenuButtons } from "./menu";
  * @param {Scene} scene
  */
 export function setupInputControls(scene) {
-  setupMenuButtons((songId) => scene.switchScene(songId));
+  setupMenuButtons((songId) => scene.switchScene(songId), scene);
 }
