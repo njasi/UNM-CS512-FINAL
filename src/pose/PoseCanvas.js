@@ -296,8 +296,8 @@ export class PoseVideoCanvas extends PoseCanvas {
                     )
                     if (pose) {
                         // for testing purposes
-                        this.ctx.drawImage(frame, 0, 0)
-                        drawPosePoints(this.ctx, pose)
+                        //this.ctx.drawImage(frame, 0, 0)
+                        //drawPosePoints(this.ctx, pose)
                         getNodeInfo(pose, this.smooth, {
                             mirror: this.mirror,
                             smoothing: this.smoothing,
