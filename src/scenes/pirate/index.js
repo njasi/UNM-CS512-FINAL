@@ -16,8 +16,10 @@ import {
 } from "PotatoEngine/src/renderers";
 import {
   PIRATE_MATERIAL_AMBIENT_ONLY,
+  PIRATE_MATERIAL_AMBIENT_ONLY_DANCER,
   PIRATE_MATERIAL_FLAT,
   PIRATE_MATERIAL_SEA_COMPLETE,
+  PIRATE_MATERIAL_SEA_COMPLETE_BIG,
   PIRATE_MATERIAL_SHIP,
 } from "./setup/materials";
 import { LIGHT_DIRECTIONAL } from "PotatoEngine/src/lights/Light";
@@ -25,6 +27,7 @@ import { MAT_DANCER } from "../../setup/materials";
 import {
   SHADER_PROGRAM_PHONG,
   SHADER_PROGRAM_WATER,
+  SHADER_PROGRAM_WATER_DANCER,
 } from "../../setup/programs";
 import { loadOBJ } from "PotatoEngine/src/objects/loaders";
 import { makeShipBundle } from "./ship";
@@ -35,7 +38,7 @@ export const SCENE_PIRATE = "SCENE_PIRATE";
 export const SCENE_PIRATE_PREVIEW = "SCENE_PIRATE_PREVIEW";
 
 const CAMERA_RADIUS = Math.hypot(4 - 0.2, 11 - 4);
-const ROTATION_RATE = 5000;
+const ROTATION_RATE = 10000;
 
 let dancer;
 
@@ -91,17 +94,24 @@ export function registerScenePirate(scene) {
    */
   function update(dt) {
     if (!scene.camera.free) {
-      scene.camera.x =
-        CAMERA_RADIUS * Math.cos(scene.time / ROTATION_RATE) + -0.2;
-      scene.camera.z =
-        CAMERA_RADIUS * Math.sin(scene.time / ROTATION_RATE) + -4;
-      scene.camera.yaw = -scene.time / ROTATION_RATE - Math.PI / 2;
+      const phase = (scene.time / ROTATION_RATE) % 2;
+      const progress = phase <= 1 ? phase : 2 - phase;
+      const angle = Math.PI * progress;
+
+      scene.camera.x = CAMERA_RADIUS * Math.cos(angle) - 0.2;
+      scene.camera.z = -CAMERA_RADIUS * Math.sin(angle) - 4;
+      scene.camera.yaw = angle - Math.PI / 2;
     }
 
     this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE).setTextureExtraUniform(
       TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
       "uDisplacementV",
-      scene.time / 45000,
+      scene.time / 15000,
+    );
+    this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE_BIG).setTextureExtraUniform(
+      TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
+      "uDisplacementV",
+      scene.time / 15000,
     );
   }
 
@@ -112,6 +122,11 @@ export function registerScenePirate(scene) {
    */
   function updatePreview(dt) {
     this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE).setTextureExtraUniform(
+      TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
+      "uDisplacementV",
+      scene.time / 15000,
+    );
+    this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE_BIG).setTextureExtraUniform(
       TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
       "uDisplacementV",
       scene.time / 15000,
@@ -152,24 +167,24 @@ function buildSceneObjects(preview = false) {
   const shipItem = makeShipBundle();
 
   dancer = buildCylinderDancer({
-    materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
-    materialLabelSecondary: PIRATE_MATERIAL_AMBIENT_ONLY,
-    programLabel: SHADER_PROGRAM_WATER,
+    materialLabel: PIRATE_MATERIAL_SEA_COMPLETE_BIG,
+    materialLabelSecondary: PIRATE_MATERIAL_AMBIENT_ONLY_DANCER,
+    programLabel: SHADER_PROGRAM_WATER_DANCER,
   });
 
   if (preview) {
     dancer.torso.position = [14, 11, 30];
-    items.push({
-      object: dancer.torso,
-      programLabel: SHADER_PROGRAM_WATER,
-      materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
-      options: { addChildren: true },
-    });
   } else {
-    dancer.torso.scale = [50, 50, 50];
-    dancer.torso.position = [0, 900, 700];
-    shipItem.object.addChild(dancer.torso);
+    dancer.torso.scale = [0.4, 0.4, 0.4];
+    dancer.torso.position = [0, 6.5, 4];
   }
+
+  items.push({
+    object: dancer.torso,
+    programLabel: SHADER_PROGRAM_WATER,
+    materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+    options: { addChildren: true },
+  });
 
   items.push(shipItem);
 

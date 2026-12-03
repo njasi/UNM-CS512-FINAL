@@ -188,7 +188,7 @@ void main() {
 
   vec3 wavyNess = vec3(wave, wave, 2. * wave);
   // if(uScale.x > 20.f) {
-    wavyNess *= 0.2f;
+    // wavyNess *= 1.0f;
   // }
 
   vPosition = (M * vec4(aPosition, 1.0f)).xyz + wavyNess;
