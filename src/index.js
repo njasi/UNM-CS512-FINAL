@@ -31,13 +31,15 @@ const {
   SCENE_PIRATE_PREVIEW,
 } = require("./scenes/pirate");
 const { setupInputControls } = require("./setup/interface");
+const { setInterpolatedInnerShadow } = require("./util");
+const { rgba } = require("PotatoEngine/src/util/color");
 
 const scene = new Scene("glcanvas");
 scene.camera.fov = 0.6;
 scene.camera.speed = 20;
 scene.camera.move(0, 2, -10);
 scene.camera.pitch = 0.1;
-scene.state = "MENU"
+scene.state = "MENU";
 
 // we want to show our menu items as soon as possible
 setupInputControls(scene);
@@ -57,17 +59,38 @@ function registerScenes() {
   registerScenePirate(scene);
 }
 
+const demoWrapper = document.getElementById("canvas-wrapper");
 /**
  * Scene update callback
- * @param {*} dt 
+ * @param {*} dt
  */
 function updateScene(dt) {
   requestAnimationFrame(scene.render);
 
+  //////////////////////////////////////////
+  // TODO replace score with actual score //
+  // and choose good colors lol           //
+  //////////////////////////////////////////
+
+  if (scene.state === "GAME") {
+    const score = Math.abs(Math.sin(scene.time / 10000));
+
+    setInterpolatedInnerShadow(
+      demoWrapper,
+      score,
+      [255, 0, 0],
+      [0, 0, 255],
+      {
+        blur: 200,
+        spread: -1,
+      },
+    );
+  }
+
   syncProperties();
   cameraCB(dt);
-  updateSky(scene.userPoseCanvas?.dancer)
-  updateSongVideo(scene.currentSceneState)
+  updateSky(scene.userPoseCanvas?.dancer);
+  updateSongVideo(scene.currentSceneState);
 }
 
 scene.setUpdateCB(updateScene);
@@ -94,11 +117,7 @@ async function initDancingTM() {
     "smoothing-value",
   );
 
-  const {
-    videoPoseCanvas,
-    userPoseCanvas,
-    poseEstimator,
-  } = vals;
+  const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
 
   if (dancer) {
     userPoseCanvas.dancer = dancer;
@@ -129,7 +148,6 @@ async function initDancingTM() {
   return { videoPoseCanvas, userPoseCanvas, poseEstimator };
 }
 
-
 /**
  * Main init function
  * - load the scene shaders
@@ -142,7 +160,7 @@ async function main() {
   addPrograms(scene);
   RayRenderPass.add(scene, SHADER_PROGRAM_RAY);
   addBasicRenderPass(scene);
-  addSky(scene, "video2")
+  addSky(scene, "video2");
 
   addMaterials(scene);
   addTextures(scene);
@@ -154,13 +172,13 @@ async function main() {
   registerScenes();
 
   await scene.load(async () => {
-    scene.setLoadingMessage("Loading Pose Detection Model")
-    await initDancingTM()
-    scene.setLoadingMessage("Loading .obj files")
+    scene.setLoadingMessage("Loading Pose Detection Model");
+    await initDancingTM();
+    scene.setLoadingMessage("Loading .obj files");
     await cacheOBJ("./public/pirate/pirate_ship.obj", "pirate_ship");
   });
 
-  // switch to whatever song is selected by default or whatever 
+  // switch to whatever song is selected by default or whatever
   // you are debugging
   scene.switchScene(SCENE_PIRATE_PREVIEW);
 

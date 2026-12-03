@@ -65,6 +65,20 @@ main {
   background: var(--background);
 }
 
+.canvas-wrapper {
+    position: relative;
+    isolation: isolate;
+}
+
+.canvas-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: var(--score-shadow, none);
+}
+
 #main-canvas,
 #main-canvas .canvas-wrapper {
   position: absolute;
