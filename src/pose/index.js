@@ -1,4 +1,3 @@
-import { PoseEstimator } from "./PoseEstimator.js"
 import { PoseLiveCanvas, PoseVideoCanvas } from "./PoseCanvas.js"
 import { comparePoses } from "../dancer/pose"
 
@@ -51,21 +50,43 @@ export function setupPoseEstimation(
             })
         }
 
-        let poseEstimator = new PoseEstimator()
         /*modelSelect.onchange = (event) => {
-            poseEstimator.load(event.target.value)
+            userPoseCanvas.poseEstimator.load(event.target.value)
         }*/
+
+        let userPoseCanvas, videoPoseCanvas
+        videoPoseCanvas = new PoseVideoCanvas(
+            inputCanvasId,
+            inputVideoId
+            //"src/dancer/savedDances/2026-12-02 13-37-36_4.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_3.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_2.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_1.mp4"
+        )
+        videoPoseCanvas.onPoseChange = () => {
+            if (userPoseCanvas?.dancer && videoPoseCanvas?.dancer) {
+                let { scores, total } = comparePoses(
+                    userPoseCanvas.dancer,
+                    videoPoseCanvas.dancer
+                )
+                document.getElementById("total").innerHTML = total.toFixed(4)
+                for (let label in scores) {
+                    document.getElementById(label).innerHTML =
+                        scores[label].toFixed(3)
+                }
+            }
+        }
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)
             thresholdValue.innerHTML = val
-            poseEstimator.threshold = val
+            if (userPoseCanvas) userPoseCanvas.poseEstimator.threshold = val
+            //if (videoPoseCanvas) videoPoseCanvas.poseEstimator.threshold = val
         }
-
-        let userPoseCanvas, videoPoseCanvas
         smoothingSlider.onchange = (event) => {
             let val = Number(event.target.value)
             smoothingValue.innerHTML = val
             if (userPoseCanvas) userPoseCanvas.smoothing = val
+            //if (videoPoseCanvas) videoPoseCanvas.smoothing = val
         }
         camSelect.onchange = (event) => {
             let deviceId = event?.target?.value
@@ -87,37 +108,12 @@ export function setupPoseEstimation(
                     })
                     .then((srcObject) => {
                         if (!userPoseCanvas) {
-                            videoPoseCanvas = new PoseVideoCanvas(
-                                inputCanvasId,
-                                inputVideoId,
-                                srcObject
-                            )
                             userPoseCanvas = new PoseLiveCanvas(
                                 userCanvasId,
                                 userVideoId,
                                 srcObject
                             )
-                            poseEstimator.input = userPoseCanvas
-                            poseEstimator.onAllPoses = () => {
-                                if (
-                                    userPoseCanvas?.dancer &&
-                                    videoPoseCanvas?.dancer
-                                ) {
-                                    let { scores, total } = comparePoses(
-                                        userPoseCanvas.dancer,
-                                        videoPoseCanvas.dancer
-                                    )
-                                    document.getElementById("total").innerHTML =
-                                        total.toFixed(4)
-                                    for (let label in scores) {
-                                        document.getElementById(
-                                            label
-                                        ).innerHTML = scores[label].toFixed(3)
-                                    }
-                                }
-                            }
                             resolve({
-                                poseEstimator,
                                 userPoseCanvas,
                                 videoPoseCanvas
                             })
