@@ -1,5 +1,6 @@
 import { Scene } from "PotatoEngine";
 import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
+import { createAudioManager } from "./audio";
 
 const MENU_ITEMS = [
   {
@@ -21,6 +22,13 @@ const MENU_ITEMS = [
     selected: true,
   },
 ];
+
+const audioControl = createAudioManager(document.getElementById("video2"), {
+  initialVolume: 1.0,
+  backgroundVolume: 0.2,
+  duration: 1500,
+  fadeDuration: 3000,
+});
 
 /**
  * Create a single button for the song selector
@@ -80,6 +88,7 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
       selectedSongGameId = songConfig.gameId;
       selectedDanceName.innerHTML = songConfig.title;
       playingTrack.innerHTML = songConfig.title;
+      audioControl.play();
     }
   }
 
@@ -88,6 +97,7 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
 
   [...document.getElementsByClassName("scene-card")].forEach((e) => {
     e.addEventListener("click", (e) => {
+      audioControl.play();
       document.getElementById(selectedSongId).classList.remove("selected");
       e.currentTarget.classList.add("selected");
 
@@ -113,6 +123,7 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
   document
     .getElementById("return-to-menu")
     .addEventListener("click", (event) => {
+      audioControl.play();
       switchPreviewCb(selectedSongId);
       document.getElementById("demo").classList.remove("in-game");
       scene.state = "MENU" 
