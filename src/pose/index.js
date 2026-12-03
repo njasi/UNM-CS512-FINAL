@@ -50,16 +50,12 @@ export function setupPoseEstimation(
 
         let scoreKeeper = new ScoreKeeper()
         let userPoseCanvas, videoPoseCanvas
-        videoPoseCanvas = new PoseVideoCanvas(
-            inputCanvasId,
-            inputVideoId
-            //"src/dancer/savedDances/2026-12-02 13-37-36_4.mp4"
-            //"src/dancer/savedDances/2026-12-02 13-37-36_3.mp4"
-            //"src/dancer/savedDances/2026-12-02 13-37-36_2.mp4"
-            //"src/dancer/savedDances/2026-12-02 13-37-36_1.mp4"
-        )
+        videoPoseCanvas = new PoseVideoCanvas(inputCanvasId, inputVideoId)
         videoPoseCanvas.onPoseChange = () => {
-            scoreKeeper.computeScore(userPoseCanvas?.dancer, videoPoseCanvas?.dancer)
+            scoreKeeper.computeScore(
+                userPoseCanvas?.dancer,
+                videoPoseCanvas?.dancer
+            )
         }
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)

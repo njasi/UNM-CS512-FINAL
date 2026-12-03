@@ -58,7 +58,6 @@ export function registerScenePirate(scene) {
     onEnter,
     onExit: (scene)=>{  if(scene.scoreKeeper) {
       scene.scoreKeeper.stop()
-      scene.scoreKeeper.reset()
     }},
     update,
     passes: {
@@ -218,7 +217,6 @@ function onEnter(scene) {
     scene.userPoseCanvas.dancer = dancer;
   }
   if(scene.scoreKeeper) {
-    scene.scoreKeeper.reset()
     scene.scoreKeeper.start()
   }
   scene.camera.x = -4;

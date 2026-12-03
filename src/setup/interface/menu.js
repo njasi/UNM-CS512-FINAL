@@ -1,6 +1,8 @@
+import { Scene } from "PotatoEngine";
 import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
 import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
 import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
+import { createAudioManager } from "./audio";
 
 const MENU_ITEMS = [
   {
@@ -41,6 +43,13 @@ const MENU_ITEMS = [
   },
 ];
 
+const audioControl = createAudioManager(document.getElementById("video2"), {
+  initialVolume: 1.0,
+  backgroundVolume: 0.2,
+  duration: 1500,
+  fadeDuration: 3000,
+});
+
 /**
  * Create a single button for the song selector
  * @param {string} title
@@ -73,9 +82,10 @@ function createSongButton(
 /**
  * Create and add song selection buttons to the menu
  * @param {HTMLElement} target parent element of the buttons (docujent will work)
+ * @param {Scene} scene 
  * @param {Function} switchPreviewCb callback to call to switch between scenes
  */
-export function setupMenuButtons(switchPreviewCb, target = document) {
+export function setupMenuButtons(switchPreviewCb,scene,target = document) {
   const selectedDanceName = document.getElementById("selected-scene-name");
   const playingTrack = document.getElementById("playing-track");
   let innerHTML = "";
@@ -98,6 +108,7 @@ export function setupMenuButtons(switchPreviewCb, target = document) {
       selectedSongGameId = songConfig.gameId;
       selectedDanceName.innerHTML = songConfig.title;
       playingTrack.innerHTML = songConfig.title;
+      audioControl.play();
     }
   }
 
@@ -106,6 +117,7 @@ export function setupMenuButtons(switchPreviewCb, target = document) {
 
   [...document.getElementsByClassName("scene-card")].forEach((e) => {
     e.addEventListener("click", (e) => {
+      audioControl.play();
       document.getElementById(selectedSongId).classList.remove("selected");
       e.currentTarget.classList.add("selected");
 
@@ -123,14 +135,19 @@ export function setupMenuButtons(switchPreviewCb, target = document) {
   });
 
   document.getElementById("start-dance").addEventListener("click", (event) => {
+    audioControl.destroy()
+    document.getElementById("video2").volume = 1
     switchPreviewCb(selectedSongGameId);
     document.getElementById("demo").classList.add("in-game");
+    scene.state = "GAME" 
   });
 
   document
     .getElementById("return-to-menu")
     .addEventListener("click", (event) => {
+      audioControl.play();
       switchPreviewCb(selectedSongId);
       document.getElementById("demo").classList.remove("in-game");
+      scene.state = "MENU" 
     });
 }
