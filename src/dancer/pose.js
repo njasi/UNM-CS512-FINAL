@@ -308,13 +308,11 @@ export function comparePoses(videoDancer, userDancer) {
         scores = {},
         count = 0
     for (let limb in vD) {
-        if (uD[limb]) {
-            // compare cosine of angle between limbs
-            scores[limb] = (1 + dot(vD[limb], uD[limb])) / 2
-            similarity += scores[limb]
-        }
+        // compare cosine of angle between limbs
+        scores[limb] = (1 + dot(vD[limb], uD[limb])) / 2
+        similarity += scores[limb]
         count++
     }
 
-    if (count > 0) return { scores, total: similarity / count }
+    if (count > 0) return { scores, average: similarity / count }
 }

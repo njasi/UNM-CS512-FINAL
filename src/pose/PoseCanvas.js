@@ -26,8 +26,6 @@ class PoseCanvas {
             this.resizeCanvas(this.video.videoWidth, this.video.videoHeight)
         }
 
-        this.poseEstimator = new PoseEstimator()
-
         this.smooth = {}
         this.mirror = true
         this.smoothing = 0.5
@@ -90,6 +88,7 @@ export class PoseLiveCanvas extends PoseCanvas {
 
         this.setSrcObject(srcObject)
 
+        this.poseEstimator = new PoseEstimator()
         this.poseEstimator.load().then(() => {
             this.startDrawing()
         })
@@ -148,6 +147,8 @@ export class PoseVideoCanvas extends PoseCanvas {
             }
         }
 
+        this._preprocessing = {}
+
         this.video.loop = true
 
         this.track = document.createElement("track")
@@ -184,8 +185,6 @@ export class PoseVideoCanvas extends PoseCanvas {
             console.log(err.error)
         }
 
-        this.poseEstimator.threshold = 0.8
-
         this.setSrc(src)
     }
 
@@ -197,7 +196,12 @@ export class PoseVideoCanvas extends PoseCanvas {
                 .getItem(src)
                 .then((vttString) => {
                     if (vttString === null) {
-                        this.preprocessVideo(src)
+                        this.preprocessVideo(src).then((vttString) => {
+                            if (this.video.src === src) {
+                                // set track source
+                                this.setTrackSrcFromString(vttString)
+                            }
+                        })
                     } else {
                         // set track src
                         this.setTrackSrcFromString(vttString)
@@ -221,117 +225,122 @@ export class PoseVideoCanvas extends PoseCanvas {
     }
 
     async preprocessVideo(url) {
-        if (!this.poseEstimator.isLoaded()) {
-            await this.poseEstimator.load()
-        }
+        if (!this._preprocessing[url]) {
+            this._preprocessing[url] = true
 
-        using input = new Input({
-            formats: ALL_FORMATS,
-            source: new UrlSource(url)
-        })
-        const duration = await input.computeDuration()
-
-        const videoTrack = await input.getPrimaryVideoTrack()
-
-        if (!videoTrack) throw new Error("No video track found")
-
-        const width = await videoTrack.getDisplayWidth()
-        const height = await videoTrack.getDisplayHeight()
-        if (
-            this.hiddenCanvas.width !== width ||
-            this.hiddenCanvas.height !== height
-        ) {
-            this.hiddenCanvas.width = width
-            this.hiddenCanvas.height = height
-            this.canvas.width = width
-            this.canvas.height = height
-        }
-
-        let dancer = {
-            torso: { rotation: [0, 0, 0] },
-            neck: { rotation: [0, 0, 0] },
-            leftArm: {
-                shoulder: { rotation: [0, 0, 0] },
-                elbow: { rotation: [0, 0, 0] }
-            },
-            rightArm: {
-                shoulder: { rotation: [0, 0, 0] },
-                elbow: { rotation: [0, 0, 0] }
-            },
-            leftLeg: {
-                hip: { rotation: [0, 0, 0] },
-                knee: { rotation: [0, 0, 0] }
-            },
-            rightLeg: {
-                hip: { rotation: [0, 0, 0] },
-                knee: { rotation: [0, 0, 0] }
+            if (!this.poseEstimator) {
+                this.poseEstimator = new PoseEstimator()
+                this.poseEstimator.threshold = 0.8
+                await this.poseEstimator.load()
             }
-        }
-        let prevDancer
 
-        let startVtt
-        let vttString = "WEBVTT\n\n"
+            using input = new Input({
+                formats: ALL_FORMATS,
+                source: new UrlSource(url)
+            })
+            const duration = await input.computeDuration()
 
-        let _time = Date.now()
-        const sink = new VideoSampleSink(videoTrack)
-        // Iterates and decodes frames sequentially at maximum hardware speed
-        for await (const sample of sink.samples()) {
-            // sample is a VideoSample wrapping a GPU-backed VideoFrame
-            const frame = sample.toVideoFrame()
+            const videoTrack = await input.getPrimaryVideoTrack()
 
-            if (frame.timestamp > 0) {
-                this.hiddenCtx.drawImage(frame, 0, 0)
-                let pose = await this.poseEstimator.estimate(
-                    this.hiddenCanvas,
-                    frame.timestamp
-                )
-                if (pose) {
-                    // for testing purposes
-                    //this.ctx.drawImage(frame, 0, 0)
-                    //drawPosePoints(this.ctx, pose)
-                    getNodeInfo(pose, this.smooth, {
-                        mirror: this.mirror,
-                        smoothing: this.smoothing,
-                        invertDepth: this.invertDepth
-                    })
-                    applyPose(dancer, this.smooth, {
-                        rotateTorso: this.rotateTorso
-                    })
-                    if (!prevDancer) {
-                        startVtt = this.formatVttTimestamp(frame.timestamp)
-                        prevDancer = structuredClone(dancer)
-                    } else {
-                        if (this.changeOccurred(prevDancer, dancer)) {
-                            let endVtt = this.formatVttTimestamp(
-                                frame.timestamp + (frame.duration || 0)
-                            )
-                            vttString += `${startVtt} --> ${endVtt}\n`
-                            vttString += `${JSON.stringify(prevDancer)}\n\n`
+            if (!videoTrack) throw new Error("No video track found")
 
-                            startVtt = endVtt
+            let width = await videoTrack.getDisplayWidth()
+            let height = await videoTrack.getDisplayHeight()
+            if (
+                this.hiddenCanvas.width !== width ||
+                this.hiddenCanvas.height !== height
+            ) {
+                this.hiddenCanvas.width = width
+                this.hiddenCanvas.height = height
+                this.canvas.width = width
+                this.canvas.height = height
+            }
+
+            let dancer = {
+                torso: { rotation: [0, 0, 0] },
+                neck: { rotation: [0, 0, 0] },
+                leftArm: {
+                    shoulder: { rotation: [0, 0, 0] },
+                    elbow: { rotation: [0, 0, 0] }
+                },
+                rightArm: {
+                    shoulder: { rotation: [0, 0, 0] },
+                    elbow: { rotation: [0, 0, 0] }
+                },
+                leftLeg: {
+                    hip: { rotation: [0, 0, 0] },
+                    knee: { rotation: [0, 0, 0] }
+                },
+                rightLeg: {
+                    hip: { rotation: [0, 0, 0] },
+                    knee: { rotation: [0, 0, 0] }
+                }
+            }
+            let prevDancer
+
+            let startVtt
+            let vttString = "WEBVTT\n\n"
+
+            let _time = Date.now()
+            const sink = new VideoSampleSink(videoTrack)
+            // Iterates and decodes frames sequentially at maximum hardware speed
+            for await (const sample of sink.samples()) {
+                // sample is a VideoSample wrapping a GPU-backed VideoFrame
+                const frame = sample.toVideoFrame()
+
+                if (frame.timestamp > 0) {
+                    this.hiddenCtx.drawImage(frame, 0, 0)
+                    let pose = await this.poseEstimator.estimate(
+                        this.hiddenCanvas,
+                        frame.timestamp
+                    )
+                    if (pose) {
+                        // for testing purposes
+                        //this.ctx.drawImage(frame, 0, 0)
+                        //drawPosePoints(this.ctx, pose)
+                        getNodeInfo(pose, this.smooth, {
+                            mirror: this.mirror,
+                            smoothing: this.smoothing,
+                            invertDepth: this.invertDepth
+                        })
+                        applyPose(dancer, this.smooth, {
+                            rotateTorso: this.rotateTorso
+                        })
+                        if (!prevDancer) {
+                            startVtt = this.formatVttTimestamp(frame.timestamp)
                             prevDancer = structuredClone(dancer)
+                        } else {
+                            if (this.changeOccurred(prevDancer, dancer)) {
+                                let endVtt = this.formatVttTimestamp(
+                                    frame.timestamp + (frame.duration || 0)
+                                )
+                                vttString += `${startVtt} --> ${endVtt}\n`
+                                vttString += `${JSON.stringify(prevDancer)}\n\n`
+
+                                startVtt = endVtt
+                                prevDancer = structuredClone(dancer)
+                            }
                         }
                     }
                 }
+
+                // CRITICAL: Always close samples/frames immediately to prevent GPU memory exhaustion
+                frame.close()
+                sample.close()
             }
 
-            // CRITICAL: Always close samples/frames immediately to prevent GPU memory exhaustion
-            frame.close()
-            sample.close()
+            // reset smooth
+            this.smooth = {}
+
+            console.log(
+                `Preprocessing speed: ${(((Date.now() - _time) / 1000 / duration) * 100).toFixed(0)}% of original time`
+            )
+
+            // save processed poses to local storage
+            localforage.setItem(url, vttString)
+
+            return vttString
         }
-
-        // reset smooth
-        this.smooth = {}
-
-        console.log(
-            `Preprocessing speed: ${(((Date.now() - _time) / 1000 / duration) * 100).toFixed(0)}% of original time`
-        )
-
-        // save processed poses to local storage
-        localforage.setItem(url, vttString)
-
-        // set track source
-        this.setTrackSrcFromString(vttString)
     }
 
     formatVttTimestamp(timestamp) {
