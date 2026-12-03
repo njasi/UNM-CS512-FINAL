@@ -7,11 +7,13 @@ const SONG_VIDEOS = {
 
 let currentScene
 
-export function updateSongVideo(sceneName) {
+export function updateSongVideo(sceneName, videoPoseCanvas) {
     if (sceneName === currentScene) return
     currentScene = sceneName
     const src = SONG_VIDEOS[sceneName]
     if (!src) return
+
+    videoPoseCanvas.setSrc(src)
 
     const video = document.getElementById("video2")
     video.srcObject = null

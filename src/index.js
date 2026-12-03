@@ -104,28 +104,26 @@ async function initDancingTM() {
     "video2",
     "videocanvas2",
     "webCamera",
-    "poseEstimationModel",
     "threshold",
     "threshold-value",
     "smoothing",
     "smoothing-value",
   );
 
-  const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
+  // const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
+  const { scoreKeeper, videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
 
   if (dancer) {
     userPoseCanvas.dancer = dancer;
   }
 
   // slap it into the scene for simplicity sake
+  scene.scoreKeeper = scoreKeeper;
   scene.userPoseCanvas = userPoseCanvas;
+  scene.videoPoseCanvas = videoPoseCanvas;
 
   const video1 = document.getElementById("video1");
   const video2 = document.getElementById("video2");
-  const glcanvas = document.getElementById("glcanvas");
-  const videorow = document.getElementById("video-row");
-  const maincanvas = document.getElementById("main-canvas");
-  const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0];
 
   for (const video of [video1, video2]) {
     video.addEventListener("loadedmetadata", () => {
@@ -136,19 +134,6 @@ async function initDancingTM() {
     });
     updateWebcamAspect(video);
   }
-
-  const onresize = () => {
-    const bbox1 = video1.getBoundingClientRect();
-    const bbox2 = glcanvas.getBoundingClientRect();
-
-    videorow.style.height = `${bbox1.height}px`;
-    maincanvas.style.top = `${bbox1.height}px`;
-    canvwrapper.style.height = `${bbox1.height + bbox2.height}px`;
-  };
-
-  video1.onresize = onresize;
-  document.body.onresize = onresize;
-  onresize();
 
   return { videoPoseCanvas, userPoseCanvas, poseEstimator };
 }
