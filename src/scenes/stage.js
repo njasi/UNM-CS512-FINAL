@@ -15,9 +15,10 @@ import {
 } from "PotatoEngine/src/renderers";
 
 export const SCENE_STAGE = "SCENE_STAGE";
-let dancer;
+export const RAY_MAT_BLUE_GLASS = "blueGlass";
+export const RAY_MAT_LIGHT = "MAT_LIGHT";
 
-const MAT_BLUE_GLASS = "blueGlass";
+let dancer;
 
 /**
  * Register the simple scene into the scene
@@ -34,21 +35,28 @@ export function registerSceneStage(scene) {
     }),
     onEnter,
     update,
-    passes: { 
+    passes: {
       [RENDER_PASS_BASIC]: false,
       [RENDER_PASS_TRANSPARENT]: false,
       [RayRenderPass.RENDER_PASS_RAY]: true,
       [RENDER_PASS_SKY]: false,
-     },
+    },
   });
 
-  const glass = new RayMaterial(MAT_BLUE_GLASS, {
+  const glass = new RayMaterial(RAY_MAT_BLUE_GLASS, {
     ka: [0, 0, 1],
     kd: [0, 0, 1],
     ks: [0, 0, 1],
     refractiveIndex: 2.42,
   });
 
+  const light = new RayMaterial(RAY_MAT_LIGHT, {
+    ka: [1, 1, 1],
+    kd: [1, 1, 1],
+    ks: [1, 1, 1],
+  });
+
+  scene.addMaterial(light, SHADER_PROGRAM_RAY);
   scene.addMaterial(glass, SHADER_PROGRAM_RAY);
 }
 
@@ -59,38 +67,18 @@ export function registerSceneStage(scene) {
  */
 function buildSimpleSceneObjects() {
   const light = new RayObject("testLightSphere", RayObject.OBJECT_TYPE_SPHERE, {
-    radius: 0.5,
+    position: [0, 0, 0],
+    radius: 1,
     light: true,
-    lightPower: 3,
-    materialIndex: -2,
+    lightPower: 4,
+    passes: [RayRenderPass.RENDER_PASS_RAY],
   });
-
-  const stage1 = new RayObject("testCube", RayObject.OBJECT_TYPE_CUBE, {
-    halfSize: 2,
-    position: [0, -5, -10],
-    materialIndex: -1
-  });
-
-  // const stage2 = generateCubeObject("stage1", rgb(127,127,127));
-  // stage2.position = [0, -5, -10];
-  // stage2.scale = [5, 1, 5];
-
-  dancer = buildBasicDancer();
 
   return [
     {
       object: light,
-      programLabel: SHADER_PROGRAM_RAY
-    },
-    {
-      object: stage1,
       programLabel: SHADER_PROGRAM_RAY,
-    },
-    {
-      object: dancer.torso,
-      programLabel: SHADER_PROGRAM_PHONG,
-      materialLabel: "dancer",
-      options: { addChildren: true },
+      materialLabel: RAY_MAT_LIGHT,
     },
   ];
 }
@@ -109,17 +97,25 @@ function buildSimpleSceneLights() {
  * @param {Scene} scene
  */
 function onEnter(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
-  }
-
   scene.camera.x = 0;
-  scene.camera.y = -3;
-  scene.camera.z = -35;
-  scene.camera.yaw = 0.2;
-  scene.camera.pitch = -0.09;
-}
+  scene.camera.y = 0;
+  scene.camera.z = -5;
 
+  scene.camera.yaw = 0;
+  scene.camera.pitch = 0;
+  scene.camera.fov = 0.6;
+
+  const pass = scene.getRenderPass(
+    RayRenderPass.RENDER_PASS_RAY
+  );
+
+  console.log("Ray pass:", {
+    enabled: pass.enabled,
+    objects: pass.objects.size,
+    lights: pass.lights.size,
+    materials: pass.materials.length,
+  });
+}
 /**
  * Update function to call every render
  *
