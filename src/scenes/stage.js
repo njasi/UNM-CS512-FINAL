@@ -3,7 +3,7 @@
 import { RayObject } from "PotatoEngine/src/objects";
 import { SHADER_PROGRAM_RAY, SHADER_PROGRAM_PHONG } from "../setup/programs";
 import { Scene } from "PotatoEngine";
-import { buildBasicDancer } from "../dancer/model";
+import { buildBasicDancer, buildCylinderDancer } from "../dancer/model";
 import { rgb, rgba } from "PotatoEngine/src/util/color";
 import { MAT_DANCER } from "../setup/materials";
 import { RayMaterial } from "PotatoEngine/src/materials";
@@ -17,6 +17,7 @@ import {
 export const SCENE_STAGE = "SCENE_STAGE";
 export const RAY_MAT_BLUE_GLASS = "blueGlass";
 export const RAY_MAT_LIGHT = "MAT_LIGHT";
+export const RAY_MAT_DANCER = "RAY_MAT_DANCER";
 
 let dancer;
 
@@ -56,6 +57,12 @@ export function registerSceneStage(scene) {
     ks: [1, 1, 1],
   });
 
+  const dancer = new RayMaterial(RAY_MAT_DANCER, {
+    ka: [1, 0, 0],
+    kd: [1, 0, 0],
+    ks: [1, 0, 0],
+  });
+
   scene.addMaterial(light, SHADER_PROGRAM_RAY);
   scene.addMaterial(glass, SHADER_PROGRAM_RAY);
 }
@@ -67,11 +74,20 @@ export function registerSceneStage(scene) {
  */
 function buildSimpleSceneObjects() {
   const light = new RayObject("testLightSphere", RayObject.OBJECT_TYPE_SPHERE, {
-    position: [0, 0, 0],
-    radius: 1,
+    position: [0, 6, 0],
+    radius: 3,
     light: true,
-    lightPower: 4,
+    lightPower: 6,
+    materialIndex: -2,
+    // materialLabel: RAY_MAT_LIGHT,
     passes: [RayRenderPass.RENDER_PASS_RAY],
+  });
+
+  dancer = buildCylinderDancer({
+    ray: true,
+    programLabel: SHADER_PROGRAM_RAY,
+    materialIndex:-3,
+    // materialLabel: RAY_MAT_DANCER,
   });
 
   return [
@@ -79,6 +95,18 @@ function buildSimpleSceneObjects() {
       object: light,
       programLabel: SHADER_PROGRAM_RAY,
       materialLabel: RAY_MAT_LIGHT,
+      // materialLabel: RAY_MAT_LIGHT,
+      materialIndex: -2,
+    },
+    {
+      object: dancer.torso,
+      programLabel: SHADER_PROGRAM_RAY,
+      materialLabel: RAY_MAT_LIGHT,
+      // materialLabel: RAY_MAT_LIGHT,
+      materialIndex: -3,
+      options: {
+        addChildren: true,
+      },
     },
   ];
 }
@@ -105,9 +133,7 @@ function onEnter(scene) {
   scene.camera.pitch = 0;
   scene.camera.fov = 0.6;
 
-  const pass = scene.getRenderPass(
-    RayRenderPass.RENDER_PASS_RAY
-  );
+  const pass = scene.getRenderPass(RayRenderPass.RENDER_PASS_RAY);
 
   console.log("Ray pass:", {
     enabled: pass.enabled,
