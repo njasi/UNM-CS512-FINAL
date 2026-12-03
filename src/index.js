@@ -75,11 +75,9 @@ flight.setupMouseControls(scene, {
 })
 const cameraCB = flight.setupKeyboardControls(scene)
 
-
-function registerScenes(){
+function registerScenes() {
     registerSceneSimple(scene)
 }
-
 
 function updateScene(dt) {
     requestAnimationFrame(scene.render)

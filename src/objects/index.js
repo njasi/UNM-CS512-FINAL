@@ -4,6 +4,7 @@ import { Scene } from "PotatoEngine"
 import { SHADER_PROGRAM_RAY, SHADER_PROGRAM_PHONG } from "../setup/programs"
 import { RayObject } from "PotatoEngine/src/objects"
 import { buildBasicDancer } from "../dancer/model"
+import Light, { LIGHT_DIRECTIONAL } from "PotatoEngine/src/lights/Light"
 
 /**
  * Initalize all the objects in the starting scene
@@ -36,6 +37,13 @@ export function initSceneObjects(scene) {
     scene.addObject(dancer.torso, SHADER_PROGRAM_PHONG, "dancer", {
         addChildren: true
     })
+    scene.addLight(
+        new Light("directionalLight", [0, 0, 0], {
+            type: LIGHT_DIRECTIONAL,
+            direction: [1, -1, -0.2],
+            intensity: 1
+        })
+    )
 
     return dancer
 }

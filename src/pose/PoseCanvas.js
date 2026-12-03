@@ -5,6 +5,8 @@ import { PoseEstimator } from "./PoseEstimator.js"
 
 import { ALL_FORMATS, Input, UrlSource, VideoSampleSink } from "mediabunny"
 
+import localforage from "localforage"
+
 class PoseCanvas {
     constructor(canvasId, videoId) {
         this.hiddenCanvas = new OffscreenCanvas(100, 100)
@@ -148,14 +150,59 @@ export class PoseVideoCanvas extends PoseCanvas {
 
         this.video.loop = true
 
+        this.track = document.createElement("track")
+        this.track.kind = "metadata"
+        this.track.label = "pose"
+        this.track.default = true
+        this.track.crossorigin = "anonymous"
+        this.track.track.mode = "hidden"
+        this.track.track.oncuechange = () => {
+            let cue = this.track.track.activeCues[0]
+            if (cue?.text) {
+                this.dancer = JSON.parse(cue.text)
+                if (this.onPoseChange) this.onPoseChange()
+            }
+        }
+        this.track.onerror = (err) => {
+            console.log(err)
+            console.log(err.message)
+            console.log(err.error)
+        }
+
         this.poseEstimator.threshold = 0.8
 
         this.setSrc(src)
     }
 
-    async setSrc(src) {
-        await this.preprocessVideo(src)
+    setSrc(src) {
         this.video.src = src
+        if (this.video.contains(this.track)) this.video.removeChild(this.track)
+        if (src) {
+            localforage
+                .getItem(src)
+                .then((vttString) => {
+                    if (vttString === null) {
+                        this.preprocessVideo(src)
+                    } else {
+                        // set track src
+                        this.setTrackSrcFromString(vttString)
+                    }
+                })
+                .catch((err) => {
+                    console.log(err)
+                })
+        }
+    }
+
+    setTrackSrcFromString(vttString) {
+        const blob = new Blob([vttString], { type: "text/vtt" })
+        let trackURL = URL.createObjectURL(blob)
+        this.track.src = trackURL
+        this.track.onload = () => {
+            URL.revokeObjectURL(trackURL)
+            this.video.play()
+        }
+        this.video.appendChild(this.track)
     }
 
     async preprocessVideo(url) {
@@ -205,7 +252,10 @@ export class PoseVideoCanvas extends PoseCanvas {
                 knee: { rotation: [0, 0, 0] }
             }
         }
-        let prevData
+        let prevDancer
+
+        let startVtt
+        let vttString = "WEBVTT\n\n"
 
         let _time = Date.now()
         const sink = new VideoSampleSink(videoTrack)
@@ -213,36 +263,38 @@ export class PoseVideoCanvas extends PoseCanvas {
         for await (const sample of sink.samples()) {
             // sample is a VideoSample wrapping a GPU-backed VideoFrame
             const frame = sample.toVideoFrame()
-            this.hiddenCtx.drawImage(frame, 0, 0)
-            let pose = await this.poseEstimator.estimate(
-                this.hiddenCanvas,
-                frame.timestamp
-            )
-            if (pose) {
-                this.ctx.drawImage(frame, 0, 0)
-                this.draw(pose)
-                getNodeInfo(pose, this.smooth, {
-                    mirror: this.mirror,
-                    smoothing: this.smoothing,
-                    invertDepth: this.invertDepth
-                })
-                applyPose(dancer, this.smooth, {
-                    rotateTorso: this.rotateTorso
-                })
-                let data = this.getRotationData(dancer)
-                if (!prevData) {
-                    // create new vttcue
-                    //console.log("new cue")
-                    prevData = data
-                } else {
-                    for (let i = 0; i < data.length; i++) {
-                        if (Math.abs(prevData[i] - data[i]) > 0.1) {
-                            //console.log("new cue")
-                            prevData = data
-                            break
+
+            if (frame.timestamp > 0) {
+                this.hiddenCtx.drawImage(frame, 0, 0)
+                let pose = await this.poseEstimator.estimate(
+                    this.hiddenCanvas,
+                    frame.timestamp
+                )
+                if (pose) {
+                    this.draw(pose)
+                    getNodeInfo(pose, this.smooth, {
+                        mirror: this.mirror,
+                        smoothing: this.smoothing,
+                        invertDepth: this.invertDepth
+                    })
+                    applyPose(dancer, this.smooth, {
+                        rotateTorso: this.rotateTorso
+                    })
+                    if (!prevDancer) {
+                        startVtt = this.formatVttTimestamp(frame.timestamp)
+                        prevDancer = structuredClone(dancer)
+                    } else {
+                        if (this.changeOccurred(prevDancer, dancer)) {
+                            let endVtt = this.formatVttTimestamp(
+                                frame.timestamp + (frame.duration || 0)
+                            )
+                            vttString += `${startVtt} --> ${endVtt}\n`
+                            vttString += `${JSON.stringify(prevDancer)}\n\n`
+
+                            startVtt = endVtt
+                            prevDancer = structuredClone(dancer)
                         }
                     }
-                    //console.log("no cue")
                 }
             }
 
@@ -253,22 +305,69 @@ export class PoseVideoCanvas extends PoseCanvas {
 
         // reset smooth
         this.smooth = {}
+
         console.log(
             `Preprocessing speed: ${(((Date.now() - _time) / 1000 / duration) * 100).toFixed(0)}% of original time`
         )
+
+        // save processed poses to local storage
+        localforage.setItem(url, vttString)
+
+        // set track source
+        this.setTrackSrcFromString(vttString)
     }
 
-    getRotationData(dancer) {
-        let data = []
-        Object.values(dancer).map((val1) => {
-            if (val1.rotation) {
-                data.push(...val1.rotation)
+    formatVttTimestamp(timestamp) {
+        let hours = Math.floor(timestamp / 3_600_000_000)
+        let minutes = Math.floor((timestamp / 3_600_000_000 - hours) * 60)
+        let seconds = Math.floor(
+            ((timestamp / 3_600_000_000 - hours) * 60 - minutes) * 60
+        )
+        let milliseconds = Math.floor(
+            (((timestamp / 3_600_000_000 - hours) * 60 - minutes) * 60 -
+                seconds) *
+                1000
+        )
+
+        return (
+            [
+                String(hours).padStart(2, "0"),
+                String(minutes).padStart(2, "0"),
+                String(seconds).padStart(2, "0")
+            ].join(":") +
+            "." +
+            String(milliseconds).padStart(3, "0")
+        )
+    }
+
+    changeOccurred(dancer1, dancer2) {
+        for (let key1 in dancer1) {
+            if (dancer1[key1].rotation) {
+                for (let i in dancer1[key1].rotation) {
+                    if (
+                        Math.abs(
+                            dancer1[key1].rotation[i] -
+                                dancer2[key1].rotation[i]
+                        ) > 0.1
+                    ) {
+                        return true
+                    }
+                }
             } else {
-                Object.values(val1).map((val2) => {
-                    data.push(...val2.rotation)
-                })
+                for (let key2 in dancer1[key1]) {
+                    for (let i in dancer1[key1][key2].rotation) {
+                        if (
+                            Math.abs(
+                                dancer1[key1][key2].rotation[i] -
+                                    dancer2[key1][key2].rotation[i]
+                            ) > 0.1
+                        ) {
+                            return true
+                        }
+                    }
+                }
             }
-        })
-        return data
+        }
+        return false
     }
 }

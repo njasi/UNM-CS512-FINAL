@@ -55,6 +55,24 @@ export function setupPoseEstimation(
         }*/
 
         let userPoseCanvas, videoPoseCanvas
+        videoPoseCanvas = new PoseVideoCanvas(
+            inputCanvasId,
+            inputVideoId
+            //"src/dancer/savedDances/demo1.mp4"
+        )
+        videoPoseCanvas.onPoseChange = () => {
+            if (userPoseCanvas?.dancer && videoPoseCanvas?.dancer) {
+                let { scores, total } = comparePoses(
+                    userPoseCanvas.dancer,
+                    videoPoseCanvas.dancer
+                )
+                document.getElementById("total").innerHTML = total.toFixed(4)
+                for (let label in scores) {
+                    document.getElementById(label).innerHTML =
+                        scores[label].toFixed(3)
+                }
+            }
+        }
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)
             thresholdValue.innerHTML = val
@@ -87,34 +105,11 @@ export function setupPoseEstimation(
                     })
                     .then((srcObject) => {
                         if (!userPoseCanvas) {
-                            videoPoseCanvas = new PoseVideoCanvas(
-                                inputCanvasId,
-                                inputVideoId,
-                                "src/dancer/savedDances/demo1.mp4"
-                            )
                             userPoseCanvas = new PoseLiveCanvas(
                                 userCanvasId,
                                 userVideoId,
                                 srcObject
                             )
-                            userPoseCanvas.onPoseChange = () => {
-                                if (
-                                    userPoseCanvas?.dancer &&
-                                    videoPoseCanvas?.dancer
-                                ) {
-                                    let { scores, total } = comparePoses(
-                                        userPoseCanvas.dancer,
-                                        videoPoseCanvas.dancer
-                                    )
-                                    document.getElementById("total").innerHTML =
-                                        total.toFixed(4)
-                                    for (let label in scores) {
-                                        document.getElementById(
-                                            label
-                                        ).innerHTML = scores[label].toFixed(3)
-                                    }
-                                }
-                            }
                             resolve({
                                 userPoseCanvas,
                                 videoPoseCanvas
