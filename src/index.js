@@ -15,16 +15,16 @@ const { addMaterials } = require("./setup/materials");
 const { addTextures } = require("./setup/textures");
 const { initSceneObjects } = require("./objects");
 const {
-  addPrograms,
-  SHADER_PROGRAM_RAY,
-  SHADER_PROGRAM_PHONG,
-} = require("./setup/programs");
+    addPrograms,
+    SHADER_PROGRAM_RAY,
+    SHADER_PROGRAM_PHONG
+} = require("./setup/programs")
 
-const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
-const { setupPoseEstimation } = require("./pose");
-const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes");
-const { addSky, updateSky } = require("./setup/sky");
-const { updateSongVideo } = require("./setup/songVideos");
+const { cacheOBJ } = require("PotatoEngine/src/objects/loaders")
+const { setupPoseEstimation } = require("./pose")
+const { registerSceneSimple, SCENE_SIMPLE, registerSceneStage } = require("./scenes")
+const { addSky, updateSky } = require("./setup/sky")
+const { updateSongVideo } = require("./setup/songVideos")
 const {
   SCENE_PIRATE,
   registerScenePirate,
@@ -59,6 +59,7 @@ const cameraCB = flight.setupKeyboardControls(scene);
 function registerScenes() {
     registerSceneSimple(scene)
     registerScenePirate(scene)
+    registerSceneStage(scene)
     registerSceneTV(scene)
     registerSceneModern(scene)
 }
