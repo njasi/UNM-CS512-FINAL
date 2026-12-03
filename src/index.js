@@ -84,7 +84,7 @@ function updateScene(dt) {
   syncProperties();
   cameraCB(dt);
   updateSky(scene.userPoseCanvas?.dancer);
-  updateSongVideo(scene.currentSceneState);
+  updateSongVideo(scene);
 }
 
 scene.setUpdateCB(updateScene);
