@@ -159,7 +159,22 @@ export class PoseVideoCanvas extends PoseCanvas {
         this.track.track.oncuechange = () => {
             let cue = this.track.track.activeCues[0]
             if (cue?.text) {
-                this.dancer = JSON.parse(cue.text)
+                if (this.dancer) {
+                    let rots = JSON.parse(cue.text)
+                    for (let key1 in rots) {
+                        if (rots[key1].rotation) {
+                            this.dancer[key1].rotation = [
+                                ...rots[key1].rotation
+                            ]
+                        } else {
+                            for (let key2 in rots[key1]) {
+                                this.dancer[key1][key2].rotation = [
+                                    ...rots[key1][key2].rotation
+                                ]
+                            }
+                        }
+                    }
+                }
                 if (this.onPoseChange) this.onPoseChange()
             }
         }
@@ -271,7 +286,9 @@ export class PoseVideoCanvas extends PoseCanvas {
                     frame.timestamp
                 )
                 if (pose) {
-                    this.draw(pose)
+                    // for testing purposes
+                    this.ctx.drawImage(frame, 0, 0)
+                    drawPosePoints(this.ctx, pose)
                     getNodeInfo(pose, this.smooth, {
                         mirror: this.mirror,
                         smoothing: this.smoothing,

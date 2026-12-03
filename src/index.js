@@ -42,6 +42,7 @@ setupPoseEstimation(
     userPoseCanvas = vals.userPoseCanvas
     poseEstimator = vals.poseEstimator
     if (dancer) {
+        //videoPoseCanvas.dancer = dancer
         userPoseCanvas.dancer = dancer
     }
 })
@@ -116,6 +117,7 @@ async function main() {
 
     dancer = initSceneObjects(scene)
     if (userPoseCanvas) userPoseCanvas.dancer = dancer
+    //if (videoPoseCanvas) videoPoseCanvas.dancer = dancer // for testing purposes only
     setupInputControls(scene)
 
     // NOTE: switch to simple scene

@@ -58,7 +58,10 @@ export function setupPoseEstimation(
         videoPoseCanvas = new PoseVideoCanvas(
             inputCanvasId,
             inputVideoId
-            //"src/dancer/savedDances/demo1.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_4.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_3.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_2.mp4"
+            //"src/dancer/savedDances/2026-12-02 13-37-36_1.mp4"
         )
         videoPoseCanvas.onPoseChange = () => {
             if (userPoseCanvas?.dancer && videoPoseCanvas?.dancer) {
