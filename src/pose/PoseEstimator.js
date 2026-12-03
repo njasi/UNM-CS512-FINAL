@@ -179,6 +179,7 @@ export class PoseEstimator {
         } catch (err) {
             this.#loading = false
             this.#loaded = true
+            console.log(err)
             throw new Error(`Trouble loading ${modelName} Model.`, err)
         }
     }
@@ -227,8 +228,8 @@ export class PoseEstimator {
                 console.log("WebGPU enabled.")
             } catch (err) {
                 console.log("WebGPU not available.")
-                await tf.setBackend("webcpu")
-                console.log("WebCPU enabled.")
+                await tf.setBackend("webgl") // "cpu" should work too
+                console.log("WebCPU (webgl) enabled.")
             }
             this._BACKEND_ENABLED = true
         }

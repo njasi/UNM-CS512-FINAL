@@ -4,8 +4,9 @@ import {
     RayShaderProgram
 } from "PotatoEngine/src/shaders"
 
-export const SHADER_PROGRAM_RAY = "ray"
-export const SHADER_PROGRAM_PHONG = "phong"
+export const SHADER_PROGRAM_RAY = "SHADER_PROGRAM_RAY"
+export const SHADER_PROGRAM_PHONG = "SHADER_PROGRAM_PHONG"
+export const SHADER_PROGRAM_WATER = "SHADER_PROGRAM_WATER"
 export const SHADER_PROGRAM_PROCEDURAL = "SHADER_PROGRAM_PROCEDURAL"
 export let rayProgram
 
@@ -31,6 +32,13 @@ export function addPrograms(scene) {
     scene.createProgram(
         SHADER_PROGRAM_PHONG,
         "./PotatoEngine/src/shaders/vertex/phongTextured.vert",
+        "./PotatoEngine/src/shaders/fragment/phongTextured.frag",
+        PhongShaderProgram
+    )
+
+    scene.createProgram(
+        SHADER_PROGRAM_WATER, 
+        "./src/scenes/pirate/waterPhongTextured.vert",
         "./PotatoEngine/src/shaders/fragment/phongTextured.frag",
         PhongShaderProgram
     )
