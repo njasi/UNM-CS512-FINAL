@@ -73,7 +73,8 @@ function updateScene(dt) {
   //////////////////////////////////////////
 
   if (scene.state === "GAME") {
-    const score = Math.abs(Math.sin(scene.time / 10000));
+    //const score = Math.abs(Math.sin(scene.time / 10000));
+    const score = scene.scoreKeeper.totalScore
 
     setInterpolatedInnerShadow(demoWrapper, score, [255, 0, 0], [0, 0, 255], {
       blur: 200,
