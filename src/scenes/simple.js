@@ -10,6 +10,7 @@ import { MAT_DANCER } from "../setup/materials";
 import { RENDER_PASS_BASIC } from "PotatoEngine/src/renderers";
 
 export const SCENE_SIMPLE = "SCENE_SIMPLE";
+let dancer;
 
 /**
  * Register the simple scene into the scene
@@ -43,18 +44,20 @@ function buildSimpleSceneObjects() {
   // maybe just messily tacking the dancer onto the scene object would work
   // const dancer = buildBasicDancer();
 
+  dancer = buildBasicDancer();
+
   return [
     {
       object: sphere,
       programLabel: SHADER_PROGRAM_PHONG,
       materialLabel: MAT_DANCER,
     },
-    // {
-    //   object: dancer.torso,
-    //   programLabel: SHADER_PROGRAM_PHONG,
-    //   materialLabel: "dancer",
-    //   options: { addChildren: true },
-    // },
+    {
+      object: dancer.torso,
+      programLabel: SHADER_PROGRAM_PHONG,
+      materialLabel: "dancer",
+      options: { addChildren: true },
+    },
   ];
 }
 
@@ -74,7 +77,15 @@ function buildSimpleSceneLights() {
  * @param {Scene} scene
  */
 function onEnter(scene) {
-  // TODO
+  if (scene.userPoseCanvas) {
+    scene.userPoseCanvas.dancer = dancer;
+  }
+
+  scene.camera.x = 0;
+  scene.camera.y = -3;
+  scene.camera.z = -35;
+  scene.camera.yaw = 0.2;
+  scene.camera.pitch = -0.09;
 }
 
 /**

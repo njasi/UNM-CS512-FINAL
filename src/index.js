@@ -19,57 +19,27 @@ const {
   SHADER_PROGRAM_RAY,
   SHADER_PROGRAM_PHONG,
 } = require("./setup/programs");
-const { setupInputControls } = require("./setup/controls");
 
 const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
-const { setupPoseEstimation } = require("./pose")
-const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes")
+const { setupPoseEstimation } = require("./pose");
+const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes");
 const { addSky, updateSky } = require("./setup/sky");
-const { SCENE_PIRATE, registerScenePirate, SCENE_PIRATE_PREVIEW } = require("./scenes/pirate");
-
-let dancer, userPoseCanvas, videoPoseCanvas, poseEstimator;
-setupPoseEstimation(
-  "video1",
-  "videocanvas1",
-  "video2",
-  "videocanvas2",
-  "webCamera",
-  "poseEstimationModel",
-  "threshold",
-  "threshold-value",
-  "smoothing",
-  "smoothing-value",
-).then((vals) => {
-  videoPoseCanvas = vals.videoPoseCanvas;
-  userPoseCanvas = vals.userPoseCanvas;
-  poseEstimator = vals.poseEstimator;
-  if (dancer) {
-    userPoseCanvas.dancer = dancer;
-  }
-});
-
-const video1 = document.getElementById("video1");
-const glcanvas = document.getElementById("glcanvas");
-const videorow = document.getElementById("video-row");
-const maincanvas = document.getElementById("main-canvas");
-const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0];
-const onresize = () => {
-  let bbox1 = video1.getBoundingClientRect();
-  let bbox2 = glcanvas.getBoundingClientRect();
-  videorow.style.height = `${bbox1.height}px`;
-  maincanvas.style.top = `${bbox1.height}px`;
-  canvwrapper.style.height = `${bbox1.height + bbox2.height}px`;
-};
-video1.onresize = onresize;
-document.body.onresize = onresize;
-onresize();
+const {
+  SCENE_PIRATE,
+  registerScenePirate,
+  SCENE_PIRATE_PREVIEW,
+} = require("./scenes/pirate");
+const { setupInputControls } = require("./setup/interface");
 
 const scene = new Scene("glcanvas");
 scene.camera.fov = 0.6;
 scene.camera.speed = 20;
 scene.camera.move(0, 2, -10);
 scene.camera.pitch = 0.1;
-//scene.defaultPasses = [/*RayRenderPass.RENDER_PASS_RAY,*/ RENDER_PASS_BASIC]
+scene.state = "MENU"
+
+// we want to show our menu items as soon as possible
+setupInputControls(scene);
 
 flight.setupMouseControls(scene, {
   scalePitch: 1,
@@ -77,20 +47,86 @@ flight.setupMouseControls(scene, {
 });
 const cameraCB = flight.setupKeyboardControls(scene);
 
+/**
+ * Register your scenes here, and then add them to the menu
+ * in src/setup/interface/menu.js
+ */
 function registerScenes() {
   registerSceneSimple(scene);
-  registerScenePirate(scene)
+  registerScenePirate(scene);
 }
 
+/**
+ * Scene update callback
+ * @param {*} dt 
+ */
 function updateScene(dt) {
   requestAnimationFrame(scene.render);
 
-  syncProperties()
-  cameraCB(dt)
-  updateSky(dancer)
+  syncProperties();
+  cameraCB(dt);
+  // updateSky(dancer)
 }
 
 scene.setUpdateCB(updateScene);
+
+/**
+ * Init the dancing setup idk what you expected
+ * @returns {*}
+ */
+async function initDancingTM() {
+  let dancer;
+
+  scene.userPoseCanvas = false;
+
+  const vals = await setupPoseEstimation(
+    "video1",
+    "videocanvas1",
+    "video2",
+    "videocanvas2",
+    "webCamera",
+    "poseEstimationModel",
+    "threshold",
+    "threshold-value",
+    "smoothing",
+    "smoothing-value",
+  );
+
+  const {
+    videoPoseCanvas,
+    userPoseCanvas,
+    poseEstimator,
+  } = vals;
+
+  if (dancer) {
+    userPoseCanvas.dancer = dancer;
+  }
+
+  // slap it into the scene for simplicity sake
+  scene.userPoseCanvas = userPoseCanvas;
+
+  const video1 = document.getElementById("video1");
+  const glcanvas = document.getElementById("glcanvas");
+  const videorow = document.getElementById("video-row");
+  const maincanvas = document.getElementById("main-canvas");
+  const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0];
+
+  const onresize = () => {
+    const bbox1 = video1.getBoundingClientRect();
+    const bbox2 = glcanvas.getBoundingClientRect();
+
+    videorow.style.height = `${bbox1.height}px`;
+    maincanvas.style.top = `${bbox1.height}px`;
+    canvwrapper.style.height = `${bbox1.height + bbox2.height}px`;
+  };
+
+  video1.onresize = onresize;
+  document.body.onresize = onresize;
+  onresize();
+
+  return { videoPoseCanvas, userPoseCanvas, poseEstimator };
+}
+
 
 /**
  * Main init function
@@ -101,10 +137,10 @@ scene.setUpdateCB(updateScene);
  * - start animation loop
  */
 async function main() {
-  addPrograms(scene)
-  RayRenderPass.add(scene, SHADER_PROGRAM_RAY)
-  addBasicRenderPass(scene)
-  addSky(scene)
+  addPrograms(scene);
+  RayRenderPass.add(scene, SHADER_PROGRAM_RAY);
+  addBasicRenderPass(scene);
+  // addSky(scene)
 
   addMaterials(scene);
   addTextures(scene);
@@ -116,15 +152,15 @@ async function main() {
   registerScenes();
 
   await scene.load(async () => {
+    scene.setLoadingMessage("Loading Pose Detection Model")
+    await initDancingTM()
+    scene.setLoadingMessage("Loading .obj files")
     await cacheOBJ("./public/pirate/pirate_ship.obj", "pirate_ship");
   });
 
-  dancer = initSceneObjects(scene)
-  if (userPoseCanvas) userPoseCanvas.dancer = dancer
-  setupInputControls(scene)
-
-  // NOTE: switch to simple scene
-  scene.switchScene(SCENE_PIRATE_PREVIEW)
+  // switch to whatever song is selected by default or whatever 
+  // you are debugging
+  scene.switchScene(SCENE_PIRATE_PREVIEW);
 
   makeEditorTabs(scene);
 

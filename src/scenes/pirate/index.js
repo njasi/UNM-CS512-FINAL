@@ -25,12 +25,15 @@ import {
 import { loadOBJ } from "PotatoEngine/src/objects/loaders";
 import { makeShipBundle } from "./ship";
 import { TexturedMaterial } from "PotatoEngine/src/materials";
+import { buildBasicDancer } from "../../dancer/model";
 
 export const SCENE_PIRATE = "SCENE_PIRATE";
 export const SCENE_PIRATE_PREVIEW = "SCENE_PIRATE_PREVIEW";
 
 const CAMERA_RADIUS = Math.hypot(4 - 0.2, 11 - 4);
 const ROTATION_RATE = 5000;
+
+let dancer;
 
 /**
  * Register the simple scene into the scene
@@ -99,7 +102,7 @@ export function registerScenePirate(scene) {
     this.getMaterial(PIRATE_MATERIAL_SEA_COMPLETE).setTextureExtraUniform(
       TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT,
       "uDisplacementV",
-      scene.time / 45000,
+      scene.time / 15000,
     );
   }
 }
@@ -124,6 +127,9 @@ function buildSceneObjects() {
   waterPillar.position = [0, -10, 1];
   waterPillar.rotation[0] = Math.PI / 2;
 
+  dancer = buildBasicDancer();
+  dancer.torso.position = [14, 11, 30];
+
   const shipItem = makeShipBundle();
 
   // TODO: seems like dancer is entangled with the other logic, unsure how to seperate it
@@ -135,6 +141,12 @@ function buildSceneObjects() {
       object: waterPillar,
       programLabel: SHADER_PROGRAM_WATER,
       materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+    },
+    {
+      object: dancer.torso,
+      programLabel: SHADER_PROGRAM_WATER,
+      materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+      options: { addChildren: true },
     },
     shipItem,
     // {
@@ -165,12 +177,16 @@ function buildSceneLights() {
  * @param {Scene} scene
  */
 function onEnter(scene) {
+  if (scene.userPoseCanvas) {
+    scene.userPoseCanvas.dancer = dancer;
+  }
   scene.camera.x = -4;
   scene.camera.y = -7;
   scene.camera.z = -11;
   scene.camera.yaw = 0.5;
   scene.camera.pitch = -0.17;
   scene.camera.free = false;
+  scene.background = rgb(0, 0, 0);
   // TODO
 }
 
@@ -179,9 +195,13 @@ function onEnter(scene) {
  * @param {Scene} scene
  */
 function onEnterPreview(scene) {
+  if (scene.userPoseCanvas) {
+    scene.userPoseCanvas.dancer = dancer;
+  }
   scene.camera.x = -37;
   scene.camera.y = -15;
   scene.camera.z = -45;
   scene.camera.yaw = 0.95;
   scene.camera.pitch = -0.135;
+  scene.background = rgb(0, 0, 0);
 }

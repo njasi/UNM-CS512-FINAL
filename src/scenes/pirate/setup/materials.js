@@ -67,20 +67,20 @@ export function addMaterialsPirate(scene) {
     [TexturedMaterial.TEXTURE_TYPE_ALBEDO]: {
       textureLabel: PIRATE_TEXTURE_SEA,
       extraUniforms: {
-        [TexturedMaterial.U_TILE]: [7 * 1.5, 7 * 1.5],
+        [TexturedMaterial.U_TILE]: [7 * 0.5, 7 * 0.5],
       },
     },
     [TexturedMaterial.TEXTURE_TYPE_ALBEDO2]: {
       textureLabel: PIRATE_TEXTURE_SEA,
       extraUniforms: {
-        [TexturedMaterial.U_TILE]: [12 * 1.5, 12 * 1.5],
+        [TexturedMaterial.U_TILE]: [12 * 0.5, 12 * 0.5],
       },
     },
     [TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT]: {
       textureLabel: PIRATE_TEXTURE_SEA_DISPLACEMENT,
       extraUniforms: {
-        uDisplacementStrength: 0.1,
-        [TexturedMaterial.U_TILE]: [3 * 1.5, 3 * 1.5 * 1.5],
+        uDisplacementStrength: 0.3,
+        [TexturedMaterial.U_TILE]: [3 * 0.5, 3 * 0.5 * 0.5],
       },
     },
     [TexturedMaterial.TEXTURE_TYPE_COLOR_RAMP]: {
