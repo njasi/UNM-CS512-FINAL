@@ -1,3 +1,4 @@
+import { Scene } from "PotatoEngine";
 import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
 
 const MENU_ITEMS = [
@@ -53,9 +54,10 @@ function createSongButton(
 /**
  * Create and add song selection buttons to the menu
  * @param {HTMLElement} target parent element of the buttons (docujent will work)
+ * @param {Scene} scene 
  * @param {Function} switchPreviewCb callback to call to switch between scenes
  */
-export function setupMenuButtons(switchPreviewCb, target = document) {
+export function setupMenuButtons(switchPreviewCb,scene,target = document) {
   const selectedDanceName = document.getElementById("selected-scene-name");
   const playingTrack = document.getElementById("playing-track");
   let innerHTML = "";
@@ -105,6 +107,7 @@ export function setupMenuButtons(switchPreviewCb, target = document) {
   document.getElementById("start-dance").addEventListener("click", (event) => {
     switchPreviewCb(selectedSongGameId);
     document.getElementById("demo").classList.add("in-game");
+    scene.state = "GAME" 
   });
 
   document
@@ -112,5 +115,6 @@ export function setupMenuButtons(switchPreviewCb, target = document) {
     .addEventListener("click", (event) => {
       switchPreviewCb(selectedSongId);
       document.getElementById("demo").classList.remove("in-game");
+      scene.state = "MENU" 
     });
 }
