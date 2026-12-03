@@ -36,7 +36,7 @@ export function createAudioManager(
    * play the audio and start a fade function
    */
   function play() {
-    console.log("playing", audio, audio.volume);
+    //console.log("playing", audio, audio.volume);
     stopTransition();
     audio.volume = initialVolume;
 
@@ -47,17 +47,16 @@ export function createAudioManager(
     timeout = setTimeout(() => {
       const startTime = performance.now();
       function fade(now) {
-        console.log("playing fade", audio, audio.volume);
+        //console.log("playing fade", audio, audio.volume);
 
         const progress = Math.min((now - startTime) / fadeDuration, 1);
-        audio.volume =
-          initialVolume + (backgroundVolume - initialVolume) * progress;
+        audio.volume = Math.min(1, initialVolume + (backgroundVolume - initialVolume) * progress);
         if (progress < 1) {
           animationFrame = requestAnimationFrame(fade);
         }
       }
 
-      console.log("playing", audio, audio.volume);
+      //console.log("playing", audio, audio.volume);
 
       animationFrame = requestAnimationFrame(fade);
     }, duration);
