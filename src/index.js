@@ -30,6 +30,8 @@ const {
     registerScenePirate,
     SCENE_PIRATE_PREVIEW
 } = require("./scenes/pirate")
+const { registerSceneTV } = require("./scenes/tv")
+const { registerSceneModern } = require("./scenes/modern")
 const { setupInputControls } = require("./setup/interface")
 
 const scene = new Scene("glcanvas")
@@ -55,6 +57,8 @@ const cameraCB = flight.setupKeyboardControls(scene)
 function registerScenes() {
     registerSceneSimple(scene)
     registerScenePirate(scene)
+    registerSceneTV(scene)
+    registerSceneModern(scene)
 }
 
 /**

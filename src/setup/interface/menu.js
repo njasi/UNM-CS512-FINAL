@@ -1,10 +1,12 @@
 import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
+import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
+import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
 
 const MENU_ITEMS = [
   {
-    title: "Demo Scene",
-    subtitle: "See a demo...",
-    difficulty: "????",
+    title: "Dalila",
+    subtitle: "Samba no Pé",
+    difficulty: "Easy",
     number: "00",
     id: SCENE_SIMPLE,
     gameId: SCENE_SIMPLE,
@@ -12,12 +14,30 @@ const MENU_ITEMS = [
   },
   {
     title: "Pirate Party",
-    subtitle: "Turn into an Amorphus Blob",
+    subtitle: "Rosie Perez, Soul Train Legend",
     difficulty: "Easy",
     number: "01",
     id: SCENE_PIRATE_PREVIEW,
     gameId: SCENE_PIRATE,
     selected: true,
+  },
+  {
+    title: "Madrone",
+    subtitle: "Beautiful Modern Flow",
+    difficulty: "Very Hard",
+    number: "03",
+    id: SCENE_MODERN_PREVIEW,
+    gameId: SCENE_MODERN,
+    selected: false,
+  },
+  {
+    title: "SchnipselTerror",
+    subtitle: "Gabber Like a Boss",
+    difficulty: "Brutal",
+    number: "04",
+    id: SCENE_TV_PREVIEW,
+    gameId: SCENE_TV,
+    selected: false,
   },
 ];
 
