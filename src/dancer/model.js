@@ -5,6 +5,7 @@
  * The visible cube / sphere hangs off the pivot as a child with its own scale,
  * so a body part's size is never inherited by the joints further down the chain.
  */
+import { SceneObject } from "PotatoEngine/src/objects";
 import {
   generateCube,
   generateSphere,
@@ -178,10 +179,13 @@ export function buildBasicDancer(options = {}) {
  * @param {undefined} [options.materialLabel=undefined]
  * @param {undefined} [options.secondaryMaterialLabel=undefined]
  * @param {undefined} [options.programLabel=undefined]
+ * @param {SceneObject} [options.headItem] optional head object
  * @returns
  */
 export function buildCylinderDancer(options = {}) {
+  const { headItem = null, ...partOptions } = options;
   const dancer = new Dancer({ label: "cylinder-", ...options });
+  
   const { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer;
 
   const verticalCylinder = (position, radius, length, extra = {}) =>
@@ -189,7 +193,7 @@ export function buildCylinderDancer(options = {}) {
       position,
       scale: [radius, radius, length],
       rotation: [-Math.PI / 2, 0, 0],
-      ...options,
+      ...partOptions,
       ...extra,
     });
 
@@ -198,7 +202,7 @@ export function buildCylinderDancer(options = {}) {
     dancer.makePart("sphere", {
       position: [0, 1.35, 0],
       scale: [0.8, 0.4, 0.4],
-      ...options,
+      ...partOptions,
     }),
   );
   neck.addChild(verticalCylinder([0, 0, 0], 0.25, 0.5));
@@ -206,15 +210,19 @@ export function buildCylinderDancer(options = {}) {
     dancer.makePart("sphere", {
       scale: [0.8, 0.8, 0.8],
       rotation: [Math.PI / 2, 0, 0],
-      ...options,
+      ...partOptions,
     }),
   );
+
+  if (headItem) {
+    head.addChild(headItem);
+  }
 
   for (const arm of [leftArm, rightArm]) {
     arm.shoulder.addChild(
       dancer.makePart("sphere", {
         scale: [0.4, 0.4, 0.4],
-        ...options,
+        ...partOptions,
       }),
     );
     arm.bicep.addChild(verticalCylinder([0, -0.1, 0], 0.33, 1.4));
@@ -222,7 +230,7 @@ export function buildCylinderDancer(options = {}) {
     arm.elbow.addChild(
       dancer.makePart("sphere", {
         scale: [0.4, 0.4, 0.4],
-        ...options,
+        ...partOptions,
       }),
     );
 
@@ -232,7 +240,7 @@ export function buildCylinderDancer(options = {}) {
       dancer.makePart("sphere", {
         position: [0, -0.15, 0],
         scale: [0.25, 0.25, 0.25],
-        ...options,
+        ...partOptions,
       }),
     );
   }
@@ -241,7 +249,7 @@ export function buildCylinderDancer(options = {}) {
     leg.hip.addChild(
       dancer.makePart("sphere", {
         scale: [0.45, 0.45, 0.45],
-        ...options,
+        ...partOptions,
       }),
     );
 
@@ -250,7 +258,7 @@ export function buildCylinderDancer(options = {}) {
     leg.knee.addChild(
       dancer.makePart("sphere", {
         scale: [0.4, 0.4, 0.4],
-        ...options,
+        ...partOptions,
       }),
     );
 

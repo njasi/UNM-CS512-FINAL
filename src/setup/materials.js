@@ -16,6 +16,7 @@ import { rgb } from "PotatoEngine/src/util/color"
 
 import { generateMaterial } from "PotatoEngine/src/materials/common"
 import { addMaterialsPirate } from "../scenes/pirate/setup/materials"
+import { addMaterialsTeapot } from "../scenes/teapot/setup"
 
 export const MAT_EXAMPLE = "MAT_EXAMPLE"
 export const MAT_DANCER = "dancer"
@@ -26,7 +27,7 @@ export const MAT_DANCER = "dancer"
 export function addMaterials(scene) {
     // scene specific materials
     addMaterialsPirate(scene);
-
+    addMaterialsTeapot(scene);
 
     scene.addMaterial(
         new RayMaterial(MAT_EXAMPLE, {

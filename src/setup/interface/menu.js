@@ -1,8 +1,17 @@
 import { Scene } from "PotatoEngine";
-import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE, SCENE_STAGE } from "../../scenes";
-import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
-import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
+import {
+  SCENE_PIRATE,
+  SCENE_PIRATE_PREVIEW,
+  SCENE_SIMPLE,
+  SCENE_STAGE,
+} from "../../scenes";
+import {
+  SCENE_TEAPOT_VOID,
+  SCENE_TEAPOT_VOID_PREVIEW,
+} from "../../scenes/teapot";
 import { createAudioManager } from "./audio";
+import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
+import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
 
 const MENU_ITEMS = [
   {
@@ -50,6 +59,14 @@ const MENU_ITEMS = [
     gameId: SCENE_TV,
     selected: false,
   },
+  {
+    title: "Utah a Little Teapot",
+    subtitle: "UT-eapot-AH",
+    difficulty: "Easy",
+    number: "05",
+    id: SCENE_TEAPOT_VOID_PREVIEW,
+    gameId: SCENE_TEAPOT_VOID,
+  },
 ];
 
 const audioControl = createAudioManager(document.getElementById("video2"), {
@@ -91,10 +108,10 @@ function createSongButton(
 /**
  * Create and add song selection buttons to the menu
  * @param {HTMLElement} target parent element of the buttons (docujent will work)
- * @param {Scene} scene 
+ * @param {Scene} scene
  * @param {Function} switchPreviewCb callback to call to switch between scenes
  */
-export function setupMenuButtons(switchPreviewCb,scene,target = document) {
+export function setupMenuButtons(switchPreviewCb, scene, target = document) {
   const selectedDanceName = document.getElementById("selected-scene-name");
   const playingTrack = document.getElementById("playing-track");
   let innerHTML = "";
@@ -144,11 +161,11 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
   });
 
   document.getElementById("start-dance").addEventListener("click", (event) => {
-    audioControl.destroy()
-    document.getElementById("video2").volume = 1
+    audioControl.destroy();
+    document.getElementById("video2").volume = 1;
     switchPreviewCb(selectedSongGameId);
     document.getElementById("demo").classList.add("in-game");
-    scene.state = "GAME" 
+    scene.state = "GAME";
   });
 
   document
@@ -157,6 +174,6 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
       audioControl.play();
       switchPreviewCb(selectedSongId);
       document.getElementById("demo").classList.remove("in-game");
-      scene.state = "MENU" 
+      scene.state = "MENU";
     });
 }

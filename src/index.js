@@ -35,6 +35,7 @@ const { registerSceneModern } = require("./scenes/modern")
 const { setupInputControls } = require("./setup/interface");
 const { hideShadow, setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
 const { rgba } = require("PotatoEngine/src/util/color");
+const { registerSceneTeapot } = require("./scenes/teapot");
 
 const scene = new Scene("glcanvas");
 scene.camera.fov = 0.6;
@@ -57,11 +58,12 @@ const cameraCB = flight.setupKeyboardControls(scene);
  * in src/setup/interface/menu.js
  */
 function registerScenes() {
-    registerSceneSimple(scene)
-    registerScenePirate(scene)
-    registerSceneStage(scene)
-    registerSceneTV(scene)
-    registerSceneModern(scene)
+  registerSceneSimple(scene);
+  registerScenePirate(scene);
+  registerSceneTeapot(scene);
+  registerSceneStage(scene)
+  registerSceneTV(scene)
+  registerSceneModern(scene)
 }
 
 const demoWrapper = document.getElementById("canvas-wrapper");
@@ -167,7 +169,10 @@ async function main() {
     scene.setLoadingMessage("Loading Pose Detection Model");
     await initDancingTM();
     scene.setLoadingMessage("Loading .obj files");
-    await cacheOBJ("./public/pirate/pirate_ship.obj", "pirate_ship");
+    await Promise.all([
+      cacheOBJ("./public/pirate/pirate_ship.obj", "pirate_ship"),
+      cacheOBJ("./public/teapot/utah_teapot.obj", "utah_teapot"),
+    ]);
   });
 
   // switch to whatever song is selected by default or whatever
