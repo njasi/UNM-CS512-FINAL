@@ -67,7 +67,7 @@ function updateScene(dt) {
     syncProperties()
     cameraCB(dt)
     updateSky(scene.userPoseCanvas?.dancer)
-    updateSongVideo(scene.currentSceneState)
+    updateSongVideo(scene.currentSceneState, scene.videoPoseCanvas)
 }
 
 scene.setUpdateCB(updateScene)
@@ -93,14 +93,16 @@ async function initDancingTM() {
         "smoothing-value"
     )
 
-    const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals
+    const { scoreKeeper, videoPoseCanvas, userPoseCanvas, poseEstimator } = vals
 
     if (dancer) {
         userPoseCanvas.dancer = dancer
     }
 
     // slap it into the scene for simplicity sake
+    scene.scoreKeeper = scoreKeeper
     scene.userPoseCanvas = userPoseCanvas
+    scene.videoPoseCanvas = videoPoseCanvas
 
     return { videoPoseCanvas, userPoseCanvas, poseEstimator }
 }

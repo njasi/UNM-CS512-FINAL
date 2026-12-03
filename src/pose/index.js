@@ -1,5 +1,5 @@
 import { PoseLiveCanvas, PoseVideoCanvas } from "./PoseCanvas.js"
-import { comparePoses } from "../dancer/pose"
+import { ScoreKeeper } from "./ScoreKeeper.js"
 
 export function setupPoseEstimation(
     userVideoId,
@@ -48,6 +48,7 @@ export function setupPoseEstimation(
             })
         }
 
+        let scoreKeeper = new ScoreKeeper()
         let userPoseCanvas, videoPoseCanvas
         videoPoseCanvas = new PoseVideoCanvas(
             inputCanvasId,
@@ -58,17 +59,7 @@ export function setupPoseEstimation(
             //"src/dancer/savedDances/2026-12-02 13-37-36_1.mp4"
         )
         videoPoseCanvas.onPoseChange = () => {
-            if (userPoseCanvas?.dancer && videoPoseCanvas?.dancer) {
-                let { scores, total } = comparePoses(
-                    userPoseCanvas.dancer,
-                    videoPoseCanvas.dancer
-                )
-                document.getElementById("total").innerHTML = total.toFixed(4)
-                for (let label in scores) {
-                    document.getElementById(label).innerHTML =
-                        scores[label].toFixed(3)
-                }
-            }
+            scoreKeeper.computeScore(userPoseCanvas?.dancer, videoPoseCanvas?.dancer)
         }
         thresholdSlider.onchange = (event) => {
             let val = Number(event.target.value)
@@ -108,6 +99,7 @@ export function setupPoseEstimation(
                                 srcObject
                             )
                             resolve({
+                                scoreKeeper,
                                 userPoseCanvas,
                                 videoPoseCanvas
                             })
