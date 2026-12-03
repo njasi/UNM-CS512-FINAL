@@ -31,7 +31,7 @@ const {
   SCENE_PIRATE_PREVIEW,
 } = require("./scenes/pirate");
 const { setupInputControls } = require("./setup/interface");
-const { setInterpolatedInnerShadow } = require("./util");
+const { setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
 const { rgba } = require("PotatoEngine/src/util/color");
 
 const scene = new Scene("glcanvas");
@@ -75,16 +75,10 @@ function updateScene(dt) {
   if (scene.state === "GAME") {
     const score = Math.abs(Math.sin(scene.time / 10000));
 
-    setInterpolatedInnerShadow(
-      demoWrapper,
-      score,
-      [255, 0, 0],
-      [0, 0, 255],
-      {
-        blur: 200,
-        spread: -1,
-      },
-    );
+    setInterpolatedInnerShadow(demoWrapper, score, [255, 0, 0], [0, 0, 255], {
+      blur: 200,
+      spread: -1,
+    });
   }
 
   syncProperties();
@@ -127,10 +121,21 @@ async function initDancingTM() {
   scene.userPoseCanvas = userPoseCanvas;
 
   const video1 = document.getElementById("video1");
+  const video2 = document.getElementById("video2");
   const glcanvas = document.getElementById("glcanvas");
   const videorow = document.getElementById("video-row");
   const maincanvas = document.getElementById("main-canvas");
   const canvwrapper = document.getElementsByClassName("canvas-wrapper")[0];
+
+  for (const video of [video1, video2]) {
+    video.addEventListener("loadedmetadata", () => {
+      updateWebcamAspect(video);
+    });
+    video.addEventListener("resize", () => {
+      updateWebcamAspect(video);
+    });
+    updateWebcamAspect(video);
+  }
 
   const onresize = () => {
     const bbox1 = video1.getBoundingClientRect();
