@@ -55,7 +55,7 @@ export class PoseEstimator {
     #modelName
     #estimating
 
-    constructor(modelName = "BlazePose") {
+    constructor() {
         this.#loaded = false
         this.#loading = false
         this.#estimating = false
@@ -91,18 +91,15 @@ export class PoseEstimator {
                 [11, 13]
             ]
         }
-
-        this.load(modelName)
     }
 
-    async load(modelName) {
+    async load(modelName = "BlazePose") {
         if (this.isLoading()) {
             throw new Error("Currently loading.")
         }
         if (MODELS[modelName] === undefined) {
             throw new Error(`Model name ${modelName} unrecognized.`)
         }
-        this.stopEstimating()
         this.#loading = true
         if (this.isLoaded()) {
             if (this.#modelName === modelName) {
@@ -168,14 +165,13 @@ export class PoseEstimator {
                         )[0]
                         return pose
                     } catch (err) {
-                        //
+                        throw new Error(err)
                     }
                 }
             }
             this.#modelName = modelName
             this.#loading = false
             this.#loaded = true
-            this.startEstimating()
         } catch (err) {
             this.#loading = false
             this.#loaded = true
@@ -184,41 +180,29 @@ export class PoseEstimator {
         }
     }
 
-    startEstimating() {
-        this._frameID = requestAnimationFrame(this.estimate.bind(this))
-        this.#estimating = true
-    }
-
-    async estimate() {
-        if (this.input && this.isLoaded() && !this.isLoading()) {
-            let { video, onPose } = this.input
+    async estimate(video, timestamp) {
+        if (this.isLoaded() && !this.isLoading()) {
+            this.#estimating = true
+            let pose
             try {
-                if (this.isEstimating() && video?.readyState >= 2) {
-                    let result = await this.estimator.estimatePoses(
-                        video,
-                        { maxPoses: 1, flipHorizontal: false },
-                        video.srcObject ? Date.now() : undefined
-                    )
-                    let pose = result[0]
-                    if (pose !== undefined) {
-                        pose.edges = this.edges
-                        pose.mapping = MODEL_POINT_MAPPINGS[this.#modelName]
-                        pose.modelType = MODELS[this.#modelName]
-                        pose.threshold = this.threshold
-                        onPose(pose)
-                    }
+                let result = await this.estimator.estimatePoses(
+                    video,
+                    { maxPoses: 1, flipHorizontal: false },
+                    timestamp
+                )
+                pose = result[0]
+                if (pose !== undefined) {
+                    pose.edges = this.edges
+                    pose.mapping = MODEL_POINT_MAPPINGS[this.#modelName]
+                    pose.modelType = MODELS[this.#modelName]
+                    pose.threshold = this.threshold
                 }
             } catch (err) {
                 console.log(err)
-                //throw new Error(err)
             }
-            this._frameID = requestAnimationFrame(this.estimate.bind(this))
+            this.#estimating = false
+            return pose
         }
-    }
-
-    stopEstimating() {
-        this.#estimating = false
-        cancelAnimationFrame(this._frameID)
     }
 
     async enableTFbackend() {
