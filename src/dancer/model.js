@@ -167,16 +167,16 @@ export function buildCylinderDancer(options = {}) {
   const verticalCylinder = (position, radius, length, extra = {}) =>
     dancer.makePart("cylinder", {
       position,
-      scale: [radius, radius, length * 2],
-      rotation: [-Math.PI/2, 0, 0],
+      scale: [radius, radius, length],
+      rotation: [-Math.PI / 2, 0, 0],
       ...options,
       ...extra,
     });
 
-  torso.addChild(verticalCylinder([0, 0.2, 0], 0.7, 2.2));
+  torso.addChild(verticalCylinder([0, 0.2, 0], 0.55, 1.9));
   torso.addChild(
     dancer.makePart("sphere", {
-      position: [0, 1.15, 0],
+      position: [0, 1.35, 0],
       scale: [0.8, 0.4, 0.4],
       ...options,
     }),
@@ -185,6 +185,7 @@ export function buildCylinderDancer(options = {}) {
   head.addChild(
     dancer.makePart("sphere", {
       scale: [0.8, 0.8, 0.8],
+      rotation: [Math.PI / 2, 0, 0],
       ...options,
     }),
   );
@@ -196,7 +197,7 @@ export function buildCylinderDancer(options = {}) {
         ...options,
       }),
     );
-    arm.bicep.addChild(verticalCylinder([0, -0.3, 0], 0.33, 0.6));
+    arm.bicep.addChild(verticalCylinder([0, -0.1, 0], 0.33, 1.4));
 
     arm.elbow.addChild(
       dancer.makePart("sphere", {
@@ -205,7 +206,7 @@ export function buildCylinderDancer(options = {}) {
       }),
     );
 
-    arm.forearm.addChild(verticalCylinder([0, -0.3, 0], 0.28, 0.6));
+    arm.forearm.addChild(verticalCylinder([0, -0.1, 0], 0.28, 1.2));
 
     arm.wrist.addChild(
       dancer.makePart("sphere", {
@@ -224,7 +225,7 @@ export function buildCylinderDancer(options = {}) {
       }),
     );
 
-    leg.thigh.addChild(verticalCylinder([0, -0.425, 0], 0.4, 0.85));
+    leg.thigh.addChild(verticalCylinder([0, -0.125, 0], 0.4, 1.7));
 
     leg.knee.addChild(
       dancer.makePart("sphere", {
@@ -233,7 +234,7 @@ export function buildCylinderDancer(options = {}) {
       }),
     );
 
-    leg.shin.addChild(verticalCylinder([0, -0.4, 0], 0.35, 0.8));
+    leg.shin.addChild(verticalCylinder([0, -0.1, 0], 0.35, 1.6));
   }
 
   return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg };
