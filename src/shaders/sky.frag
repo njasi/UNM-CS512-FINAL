@@ -474,6 +474,23 @@ float psrdnoise(vec3 x, vec3 period, float alpha, out vec3 gradient)
   // Scale the return value to fit nicely into the range [-1,1]
   return 39.5 * n;
 }
+//======================curl noise=============================
+// Curl noise: Bridson, Hourihan & Nordenstam 2007, https://doi.org/10.1145/1276377.1276435
+// 2D: the curl of a scalar potential psi is (dpsi/dy, -dpsi/dx)
+vec2 curlNoise(vec2 p, float t) {
+  vec2 gr;
+  psrdnoise(p, vec2(0.0), t, gr);
+  return vec2(gr.y, -gr.x);
+}
+
+// 3D: the curl of a vector potential (psi1, psi2, psi3), each a noise offset from the others
+vec3 curlNoise(vec3 p, float t) {
+  vec3 g1, g2, g3;
+  psrdnoise(p, vec3(0.0), t, g1);
+  psrdnoise(p + vec3(31.4, 47.2, 12.9), vec3(0.0), t, g2);
+  psrdnoise(p + vec3(-23.7, 15.1, 58.3), vec3(0.0), t, g3);
+  return vec3(g3.y - g2.z, g1.z - g3.x, g2.x - g1.y);
+}
  //================================================================================
 
 // stripes across tc.x, res stripes per 1.0
@@ -553,9 +570,11 @@ vec4 sky(Ray ray) {
   //bool flip = mod(floor(u_time / SKY_RAMP_SECONDS), 2.0) > 0.5;   // false for n seconds, then true for n seconds, repeating
   float bass = clamp(u_skyFloat0, 0.0f, 1.0f);
   float highs = clamp(u_skyFloat1, 0.0f, 1.0f);
+  float amp        = bass+highs;
   float beat = u_skyVec2.x;//1 on the frame of the beat and then decays copuld be cool
   float beatCount = u_skyVec2.y;//countyer fot the beats
   bool flip = mod(floor(beatCount / 8.0), 2.0) == 1.0;
+  if (caseTest == 5) caseTest = int(fract(sin(floor(beatCount / 32.0) * 78.233) * 43758.5453) * 5.0);
 
 
   vec3 d = normalize(ray.direction);
@@ -580,7 +599,7 @@ vec4 sky(Ray ray) {
       // audio: in the Fuse patch all three came from the Meter's Level
       float starBounce = bass+highs/2.0;
       float orbSize    = bass+highs;
-      float amp        = bass+highs;
+      
 
       vec2 tc  = vec2(uv.x, 1.0 - uv.y);    // sky coords from the ray, Fuse TexCoord style (y = 0 at top)
       // vec2 stc = vec2(suv.x, 1.0 - suv.y);  // SCREEN VERSION: screen coords for the orb
@@ -669,9 +688,47 @@ vec4 sky(Ray ray) {
       color = bias(palette(bass*(nb*.5),bg)*abs(u_skyVec0.x)+rgb,(bass*highs)*.9);
       break;
     }
+    /*
     case 3: {
-      vec2 m = Mirror(uv * 2.0 * (distance(u_skyVec0, u_skyVec1) * 0.3));
-      color = palette(m.x + m.y, PAL4);
+      float aspect = uProjectionMatrix[1][1] / uProjectionMatrix[0][0];
+      float dl = length((suv - ToScreen(u_skyVec0+(amp*.5))) * vec2(aspect, 1.0));
+      float dr = length((suv - ToScreen(u_skyVec1+(amp*.5))) * vec2(aspect, 1.0));
+      float area = 1.0 - smoothstep(0.1, 1.0, min(dl, dr));
+      vec2 ruv = uv + vec2(amp) * 0.01;
+      float r = 0.0;
+      for (int k = 0; k < 4; k++) {
+        vec3 p = fract((ruv * 12.0 * (float(k + 1) * 0.132) * 1500.0 + 50.0).xyx * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        r += fract((p.x + p.y) * p.z);
+      }
+      vec2 cn = curlNoise(uv * 20.0, u_time*area*2.0);
+      vec3 rslt = vec3(cn * 0.25 * 0.5, .5)*r;
+      float rsltf = (rslt.x*rslt.y*rslt.z)*.3;
+      vec3 addback = vec3(rsltf,rsltf,rsltf)*(rslt*rsltf)+rsltf;
+      if (all(lessThanEqual(addback, vec3(0.01)))) { addback += r*0.05; }
+      color = addback;
+      break;
+    }
+    */
+    case 3: {
+      float aspect = uProjectionMatrix[1][1] / uProjectionMatrix[0][0];
+      float dl = length((suv - ToScreen(u_skyVec0+(amp*.5))) * vec2(aspect, 1.0));
+      float dr = length((suv - ToScreen(u_skyVec1+(amp*.5))) * vec2(aspect, 1.0));
+      float area = 1.0 - smoothstep(0.1, 1.0, min(dl, dr));
+      vec2 ruv = uv + vec2(amp) * 0.01;
+      float r = 0.0;
+      for (int k = 0; k < 4; k++) {
+        vec3 p = fract((ruv * 12.0 * (float(k + 1) * 0.132) * 1500.0 + 50.0).xyx * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        r += fract((p.x + p.y) * p.z);
+      }
+      //vec2 cn = curlNoise(uv * 20.0, u_time*area*2.0);
+      vec2 cn = curlNoise(uv * 20.0 + vec2(amp) * 0.5 * (1.0 - area), u_time*area*2.0);
+      vec3 rslt = vec3(cn * 0.25 * 0.5, .5)*r;
+      float rsltf = (rslt.x*rslt.y*rslt.z)*.3;
+      vec3 addback = vec3(rsltf,rsltf,rsltf)*(rslt*rsltf)+rsltf;
+      if (all(lessThanEqual(addback, vec3(0.01)))) { addback += r*0.05; }
+      color = addback;
       break;
     }
    case 4: {

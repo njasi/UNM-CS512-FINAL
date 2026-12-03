@@ -1,26 +1,33 @@
 const path = require("path");
-const TerserPlugin = require("terser-webpack-plugin");
 
 module.exports = {
   mode: "development",
   entry: "./src/index.js",
+
+  devtool: "eval-cheap-module-source-map",
+  cache: {
+    type: "filesystem",
+    buildDependencies: {
+      config: [__filename],
+    },
+  },
   output: {
     filename: "bundle.js",
     path: path.resolve(__dirname, "dist"),
     publicPath: "/dist/",
-    hotUpdateChunkFilename: 'hot/hot-update.js',
-    hotUpdateMainFilename: 'hot/hot-update.json'
+    hotUpdateChunkFilename: "hot/hot-update.js",
+    hotUpdateMainFilename: "hot/hot-update.json",
   },
   devServer: {
     static: {
       directory: path.resolve(__dirname),
       watch: {
-        ignored: /dist/,
+        ignored: /dist|\.git|report|test/,
       },
     },
 
     devMiddleware: {
-      writeToDisk: true,
+      writeToDisk: false,
     },
 
     hot: true,
@@ -29,14 +36,6 @@ module.exports = {
     port: 8080,
     open: false,
   },
-  optimization: {
-    minimize: true,
-    minimizer: [
-      new TerserPlugin({
-        terserOptions: {
-          keep_classnames: true,
-        },
-      }),
-    ],
-  },
+
+  // No TerserPlugin or minimize: true in development.
 };
