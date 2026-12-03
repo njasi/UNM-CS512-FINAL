@@ -6,12 +6,12 @@ export let skyProgram
 export let a
 let sceneRef
 
-// sky number (u_skyState in sky.frag) for each scene name
 function skyForScene(name) {
     switch (name) {
-        case "song1": return 1
-        case "song2": return 2
-        default:      return 0
+        case "SCENE_SIMPLE":         return 0
+        case "SCENE_PIRATE_PREVIEW": return 1
+        case "SCENE_PIRATE":         return 1
+        default:                     return 0
     }
 }
 
@@ -33,17 +33,18 @@ export function addSky(scene, mediaId) {
         { includes: { "sky.frag": "./src/shaders/sky.frag" } }
     )
     addSkyRenderPass(scene, "sky")
+    scene.setRenderPassEnabled("sky", true)
 
     const media = mediaId ? document.getElementById(mediaId) : makeAudioPicker()
 
     // same api as hydra's `a`, tune from the browser console: a.show(), a.setScale(5)
     a = new AudioAnalyzer(media)
     window.a = a
-
+/*
     // number keys 0-9 pick the sky state, for testing
     window.addEventListener("keydown", (e) => {
         if (e.key >= "0" && e.key <= "9") skyProgram.uniforms.u_skyState = Number(e.key)
-    })
+    })*/
 }
 
 // world position of a node in the 3D dancer (translation of its world matrix M),
