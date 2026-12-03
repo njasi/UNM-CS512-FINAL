@@ -14,9 +14,7 @@ export class ScoreKeeper {
                 this.scores[label] = undefined
             }
         }
-        this.total = 0
-        this.samples = 0
-        this.totalScore = 0
+        this.totalScore = undefined
         this.displayScores()
     }
 
@@ -32,19 +30,10 @@ export class ScoreKeeper {
 
     computeScore(userDancer, videoDancer) {
         if (this.isScoring && userDancer && videoDancer) {
-            let { scores, total } = comparePoses(userDancer, videoDancer)
-            this.total += total
-            this.totalScore = this.totalScore
-                ? (this.totalScore * this.samples + total) / (this.samples + 1)
-                : total
-            this.samples++
+            this.scores = comparePoses(userDancer, videoDancer).scores
 
-            for (let label in scores) {
-                this.scores[label] = this.scores[label]
-                    ? this.scores[label] +
-                      (scores[label] - this.scores[label]) * this.alpha
-                    : scores[label]
-            }
+            let lowest = Math.min(...Object.values(this.scores))
+            this.totalScore = this.totalScore ? this.totalScore + (lowest - this.totalScore) * this.alpha : lowest
 
             this.displayScores()
         }
