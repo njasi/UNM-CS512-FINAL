@@ -115,6 +115,8 @@ export function setupMenuButtons(switchPreviewCb,scene,target = document) {
   });
 
   document.getElementById("start-dance").addEventListener("click", (event) => {
+    audioControl.destroy()
+    document.getElementById("video2").volume = 1
     switchPreviewCb(selectedSongGameId);
     document.getElementById("demo").classList.add("in-game");
     scene.state = "GAME" 
