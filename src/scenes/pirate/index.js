@@ -29,7 +29,7 @@ import {
 import { loadOBJ } from "PotatoEngine/src/objects/loaders";
 import { makeShipBundle } from "./ship";
 import { TexturedMaterial } from "PotatoEngine/src/materials";
-import { buildBasicDancer } from "../../dancer/model";
+import { buildCylinderDancer } from "../../dancer/model";
 
 export const SCENE_PIRATE = "SCENE_PIRATE";
 export const SCENE_PIRATE_PREVIEW = "SCENE_PIRATE_PREVIEW";
@@ -151,7 +151,7 @@ function buildSceneObjects(preview = false) {
 
   const shipItem = makeShipBundle();
 
-  dancer = buildBasicDancer({
+  dancer = buildCylinderDancer({
     materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
     materialLabelSecondary: PIRATE_MATERIAL_AMBIENT_ONLY,
     programLabel: SHADER_PROGRAM_WATER,

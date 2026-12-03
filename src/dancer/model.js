@@ -8,6 +8,7 @@
 import {
   generateCube,
   generateSphere,
+  generateCylinder,
 } from "PotatoEngine/src/objects/primitives";
 import { rgb } from "PotatoEngine/src/util/color";
 
@@ -16,6 +17,11 @@ const grey = rgb(230, 230, 230);
 const shapes = {
   cube: () => generateCube(),
   sphere: () => generateSphere(24, 1),
+  cylinder: () =>
+    generateCylinder(24, 1, 1, {
+      bulge: 0.25,
+      segments_h: 8,
+    }),
 };
 
 export function buildDancerTemplate() {
@@ -141,6 +147,93 @@ export function buildBasicDancer(options = {}) {
         ...options,
       }),
     );
+  }
+
+  return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg };
+}
+
+/**
+ * Make a new cylinder dancer (basic one with cylinder limbs)
+ * @param {Object} [options={}]
+ * @param {undefined} [options.materialLabel=undefined]
+ * @param {undefined} [options.secondaryMaterialLabel=undefined]
+ * @param {undefined} [options.programLabel=undefined]
+ * @returns
+ */
+export function buildCylinderDancer(options = {}) {
+  const dancer = new Dancer({ label: "cylinder-" });
+  const { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg } = dancer;
+
+  const verticalCylinder = (position, radius, length, extra = {}) =>
+    dancer.makePart("cylinder", {
+      position,
+      scale: [radius, radius, length * 2],
+      rotation: [-Math.PI/2, 0, 0],
+      ...options,
+      ...extra,
+    });
+
+  torso.addChild(verticalCylinder([0, 0.2, 0], 0.7, 2.2));
+  torso.addChild(
+    dancer.makePart("sphere", {
+      position: [0, 1.15, 0],
+      scale: [0.8, 0.4, 0.4],
+      ...options,
+    }),
+  );
+  neck.addChild(verticalCylinder([0, 0, 0], 0.25, 0.5));
+  head.addChild(
+    dancer.makePart("sphere", {
+      scale: [0.8, 0.8, 0.8],
+      ...options,
+    }),
+  );
+
+  for (const arm of [leftArm, rightArm]) {
+    arm.shoulder.addChild(
+      dancer.makePart("sphere", {
+        scale: [0.4, 0.4, 0.4],
+        ...options,
+      }),
+    );
+    arm.bicep.addChild(verticalCylinder([0, -0.3, 0], 0.33, 0.6));
+
+    arm.elbow.addChild(
+      dancer.makePart("sphere", {
+        scale: [0.4, 0.4, 0.4],
+        ...options,
+      }),
+    );
+
+    arm.forearm.addChild(verticalCylinder([0, -0.3, 0], 0.28, 0.6));
+
+    arm.wrist.addChild(
+      dancer.makePart("sphere", {
+        position: [0, -0.15, 0],
+        scale: [0.25, 0.25, 0.25],
+        ...options,
+      }),
+    );
+  }
+
+  for (const leg of [leftLeg, rightLeg]) {
+    leg.hip.addChild(
+      dancer.makePart("sphere", {
+        scale: [0.45, 0.45, 0.45],
+        ...options,
+      }),
+    );
+
+    leg.thigh.addChild(verticalCylinder([0, -0.425, 0], 0.4, 0.85));
+
+    leg.knee.addChild(
+      dancer.makePart("sphere", {
+        scale: [0.4, 0.4, 0.4],
+        ...options,
+      }),
+    );
+
+    leg.shin.addChild(verticalCylinder([0, -0.4, 0], 0.35, 0.8));
   }
 
   return { torso, head, neck, leftArm, rightArm, leftLeg, rightLeg };
