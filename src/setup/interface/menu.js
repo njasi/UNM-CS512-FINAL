@@ -1,5 +1,6 @@
 import { Scene } from "PotatoEngine";
 import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
+import { SCENE_TEAPOT_VOID, SCENE_TEAPOT_VOID_PREVIEW } from "../../scenes/teapot";
 
 const MENU_ITEMS = [
   {
@@ -19,6 +20,15 @@ const MENU_ITEMS = [
     id: SCENE_PIRATE_PREVIEW,
     gameId: SCENE_PIRATE,
     selected: true,
+  },
+  {
+    title: "Utah a Little Teapot",
+    subtitle: "idk bro lol",
+    difficulty: "Easy",
+    number: "02",
+    id: SCENE_TEAPOT_VOID_PREVIEW,
+    gameId: SCENE_TEAPOT_VOID,
+    selected: false,
   },
 ];
 
