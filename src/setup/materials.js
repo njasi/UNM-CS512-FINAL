@@ -15,6 +15,7 @@ import { IMAGE_TEXTURE_SET, PROCEDURAL_TEXTURE_SET } from "./textures"
 import { rgb } from "PotatoEngine/src/util/color"
 
 import { generateMaterial } from "PotatoEngine/src/materials/common"
+import { addMaterialsPirate } from "../scenes/pirate/setup/materials"
 
 export const MAT_EXAMPLE = "MAT_EXAMPLE"
 export const MAT_DANCER = "dancer"
@@ -23,6 +24,10 @@ export const MAT_DANCER = "dancer"
  * Add materials to the scene
  */
 export function addMaterials(scene) {
+    // scene specific materials
+    addMaterialsPirate(scene);
+
+
     scene.addMaterial(
         new RayMaterial(MAT_EXAMPLE, {
             ka: [1, 1, 1],

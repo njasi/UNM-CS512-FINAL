@@ -1,0 +1,738 @@
+:root {
+  --background: #242424;
+  --surface: #242424;
+  --panel: #50459b;
+  --text: #9ae29b;
+  --muted: #5cab5e;
+  --accent: #9ae29b;
+  --accent-mid: #6abfc6;
+  --accent-red: #cb7e75;
+  --accent-yellow: #c9d487;
+  --menu-width: clamp(320px, 31vw, 440px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+}
+
+body,
+body * {
+  font-family: "VT323", monospace;
+}
+
+body h1,
+.brand-title {
+  font-family: "Sixtyfour Convergence Variable", monospace;
+}
+
+/* standard page navigation and document layout should not eat game space */
+body > nav,
+.navbar,
+#navbarNavDropdown,
+.navbar-toggler {
+  display: none !important;
+}
+
+main {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+#demo.game-wrapper {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none !important;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--background);
+}
+
+#main-canvas,
+#main-canvas .canvas-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#glcanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+}
+
+/* animated game name, would be cool to link to audio like some of the sky effects */
+
+.brand-overlay {
+  position: absolute;
+  z-index: 5;
+  top: clamp(24px, 5vh, 58px);
+  left: calc(var(--menu-width) + 22px);
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.brand-callout,
+.brand-caption {
+  margin: 0;
+  color: var(--accent-mid);
+  font-size: clamp(16px, 1.4vw, 22px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px #000;
+}
+
+.brand-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(22px, 3.15vw, 48px);
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  text-shadow:
+    0 3px 0 rgba(36, 36, 36, 0.95),
+    0 0 18px rgba(106, 191, 198, 0.6),
+    0 0 34px rgba(154, 226, 155, 0.32);
+  animation: logo-groovyyyyy 4.2s ease-in-out infinite;
+}
+
+@keyframes logo-groovyyyyy {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.5deg) scale(1);
+  }
+  25% {
+    transform: translateY(-4px) rotate(0.5deg) scale(1.012);
+  }
+  50% {
+    transform: translateY(1px) rotate(0deg) scale(1.025);
+  }
+  75% {
+    transform: translateY(-2px) rotate(-0.35deg) scale(1.01);
+  }
+}
+
+/* main selection menu styling */
+
+.selection-panel {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--menu-width);
+  padding: clamp(22px, 3vw, 38px) clamp(18px, 2.5vw, 32px) 24px;
+  overflow: hidden;
+  color: var(--text);
+  background: rgba(80, 69, 155, 0.8);
+  border-right: 2px solid rgba(201, 212, 135, 0.75);
+  box-shadow: 14px 0 42px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(5px);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.menu-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  color: var(--accent-yellow);
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.menu-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: var(--accent-red);
+  box-shadow: 0 0 10px rgba(203, 126, 117, 0.75);
+}
+
+.menu-heading {
+  margin: 0;
+  color: var(--accent-mid);
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.menu-description {
+  margin: 11px 0 22px;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.song-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 9px;
+  padding-bottom: 7px;
+  color: var(--accent-yellow);
+  border-bottom: 1px solid rgba(201, 212, 135, 0.4);
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.song-list-heading span:last-child {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.scene-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0 -5px;
+  padding: 2px 5px 14px;
+  overflow-y: auto;
+  scrollbar-color: var(--muted) rgba(36, 36, 36, 0.45);
+  scrollbar-width: thin;
+}
+
+.scene-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 78px;
+  padding: 11px 12px;
+  color: var(--text);
+  text-align: left;
+  background: rgba(36, 36, 36, 0.62);
+  border: 1px solid rgba(106, 191, 198, 0.35);
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.scene-card:hover {
+  transform: translateX(3px);
+  background: rgba(36, 36, 36, 0.88);
+  border-color: var(--accent-mid);
+}
+
+.scene-card.selected {
+  background: rgba(36, 36, 36, 0.94);
+  border-color: var(--accent-yellow);
+  box-shadow:
+    inset 4px 0 0 var(--accent-red),
+    0 0 16px rgba(106, 191, 198, 0.14);
+}
+
+.scene-number {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: var(--background);
+  background: var(--accent-mid);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.scene-card.selected .scene-number {
+  background: var(--accent-yellow);
+}
+
+.scene-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scene-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 24px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scene-subtitle {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scene-difficulty {
+  padding: 3px 6px;
+  color: var(--accent-yellow);
+  border: 1px solid rgba(201, 212, 135, 0.45);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.selection-footer {
+  flex: 0 0 auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 212, 135, 0.35);
+}
+
+.selected-label {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 16px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.selected-scene-name {
+  margin: 0 0 12px;
+  color: var(--accent-mid);
+  font-size: 25px;
+  line-height: 1;
+}
+
+.start-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 16px;
+  color: var(--background);
+  background: var(--accent);
+  border: 0;
+  border-bottom: 4px solid var(--muted);
+  border-radius: 2px;
+  font-size: 23px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    filter 140ms ease;
+}
+
+.start-button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+
+.start-button:active {
+  transform: translateY(2px);
+}
+
+.start-arrow {
+  font-size: 28px;
+  line-height: 0.8;
+}
+
+.menu-hint {
+  margin: 9px 0 0;
+  color: rgba(154, 226, 155, 0.67);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* plaer hud styling */
+.playing-hud {
+  position: absolute;
+  z-index: 12;
+  top: 20px;
+  left: 20px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: rgba(36, 36, 36, 0.82);
+  border: 1px solid rgba(201, 212, 135, 0.65);
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.back-button {
+  padding: 3px 9px;
+  color: var(--accent-yellow);
+  background: transparent;
+  border: 1px solid var(--accent-yellow);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.playing-track {
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1;
+}
+
+/* 
+  video window settings ie streamer cams
+  will want to adjust this later for shrinking / growing a camera
+  ie if player is doing good they dont need to see themselves
+  so you can make the demonstration bigger.
+*/
+#video-row.webcam-dock {
+  position: absolute;
+  z-index: 15;
+  right: clamp(12px, 2vw, 28px);
+  bottom: clamp(12px, 2vw, 28px);
+  display: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  width: auto;
+  max-width: min(55vw, 560px);
+  margin: 0;
+  pointer-events: none;
+}
+
+#video-row .streamer-wrapper[hidden] {
+  display: none !important;
+}
+
+#video-row .streamer-wrapper {
+  position: relative;
+  display: block;
+  flex: 0 1 clamp(150px, 17vw, 250px);
+  width: clamp(150px, 17vw, 250px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #111;
+  border: 2px solid var(--accent-yellow);
+  border-radius: 3px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
+}
+
+#video-row .underlay,
+#video-row .overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#video-row .underlay {
+  z-index: 1;
+}
+
+#video-row .overlay {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#video-row video,
+#video-row canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border: 0;
+}
+
+#video-row video {
+  transform: scaleX(-1);
+}
+
+.camera-label {
+  position: absolute;
+  z-index: 3;
+  top: 7px;
+  left: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px;
+  color: white;
+  background: rgba(20, 20, 20, 0.78);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.camera-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+/* if we in game hide the things & show hud */
+
+#demo.in-game .selection-panel {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-102%);
+}
+
+#demo.in-game .brand-overlay {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+#demo.in-game .playing-hud,
+#demo.in-game #video-row.webcam-dock {
+  display: flex;
+}
+
+/*
+loader updates from common styles: 
+make sure loader is below controls, custom colors etc
+*/
+#loader-wrapper {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(36, 36, 36, 0.45);
+  pointer-events: none;
+}
+
+#loader-wrapper.show {
+  display: flex;
+}
+
+#loader-wrapper .spinner {
+  border: 16px solid var(--accent-mid);
+  border-top: 16px solid var(--panel);
+}
+
+/* debug menu - tab specific things */
+
+#debug-button {
+  position: absolute;
+  z-index: 40;
+  right: 14px;
+  top: 14px;
+  max-width: min(440px, calc(100vw - 28px));
+  color: var(--text);
+  font-size: 18px;
+}
+
+#debug-button > summary {
+  width: max-content;
+  margin-left: auto;
+  padding: 4px 10px;
+  color: var(--accent-yellow);
+  background: rgba(36, 36, 36, 0.78);
+  border: 1px solid rgba(201, 212, 135, 0.55);
+  cursor: pointer;
+  list-style: none;
+}
+
+#debug-button > summary::-webkit-details-marker {
+  display: none;
+}
+
+#debug-button[open] > .controls {
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(72vh, 720px);
+  margin-top: 8px;
+  padding: 12px;
+  overflow: auto;
+  color: var(--accent-mid);
+  background: rgba(80, 69, 155, 0.8);
+  border: 1px solid var(--accent-yellow);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+}
+
+#debug-button .controls,
+#debug-button .controls .controls {
+  background-color: transparent;
+}
+
+#debug-button .controls .text-secondary {
+  color:var(--accent)!important;
+}
+
+#debug-button .options-group-title,
+h1,
+h2,
+h3 {
+  color: var(--accent-mid);
+}
+
+#debug-button code {
+  color: var(--accent);
+  background: var(--surface);
+}
+
+#debug-button select {
+  color: var(--accent-yellow);
+  background: var(--surface);
+  border-color: var(--accent-yellow);
+}
+
+#debug-button select:focus,
+#debug-button input:focus {
+  outline-color: var(--accent-yellow);
+}
+
+#debug-button input[type="range"] {
+  accent-color: var(--accent-yellow);
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-mid);
+}
+
+/* some basic media queries, hopefully will let things look ok on a variety of displays */
+
+@media (max-width: 760px) {
+  :root {
+    --menu-width: min(82vw, 370px);
+  }
+
+  .brand-overlay {
+    top: 18px;
+    left: calc(var(--menu-width) + 10px);
+    right: 10px;
+    gap: 4px;
+  }
+
+  .brand-title {
+    font-size: clamp(15px, 3vw, 25px);
+  }
+
+  .brand-callout,
+  .brand-caption {
+    font-size: 12px;
+  }
+
+  .selection-panel {
+    padding: 20px 16px 16px;
+  }
+
+  .menu-heading {
+    font-size: 30px;
+  }
+
+  .menu-description {
+    margin-bottom: 14px;
+  }
+
+  .scene-card {
+    min-height: 68px;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .scene-name {
+    font-size: 21px;
+  }
+
+  .scene-subtitle {
+    font-size: 15px;
+  }
+
+  .scene-difficulty {
+    font-size: 13px;
+  }
+
+  #video-row.webcam-dock {
+    right: 10px;
+    bottom: 10px;
+    gap: 7px;
+    max-width: 60vw;
+  }
+
+  #video-row .streamer-wrapper {
+    flex-basis: clamp(112px, 25vw, 180px);
+    width: clamp(112px, 25vw, 180px);
+  }
+
+  .camera-label {
+    top: 4px;
+    left: 4px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 460px) {
+  :root {
+    --menu-width: 88vw;
+  }
+
+  .brand-overlay {
+    opacity: 0.45;
+  }
+
+  #demo.in-game .brand-overlay {
+    opacity: 0;
+  }
+
+  #video-row.webcam-dock {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
+
+  #video-row .streamer-wrapper {
+    flex-basis: 50%;
+    width: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
