@@ -33,6 +33,7 @@ export function addSky(scene, mediaId) {
         { includes: { "sky.frag": "./src/shaders/sky.frag" } }
     )
     addSkyRenderPass(scene, "sky")
+    scene.setRenderPassEnabled("sky", true)
 
     const media = mediaId ? document.getElementById(mediaId) : makeAudioPicker()
 
