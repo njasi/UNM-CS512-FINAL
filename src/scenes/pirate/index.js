@@ -66,7 +66,7 @@ export function registerScenePirate(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: (() => buildSceneObjects(true))(),
       lights: buildSceneLights(),
     }),
     onEnter: onEnterPreview,
@@ -125,6 +125,8 @@ export function registerScenePirate(scene) {
  * NOTE: in a ray traced scene, lights are also objects
  */
 function buildSceneObjects(preview = false) {
+  console.log("building scene object for pirate", preview);
+
   const items = [];
 
   const waterPillar = generateCylinderObject(
@@ -134,7 +136,7 @@ function buildSceneObjects(preview = false) {
     10,
     20,
     {
-      segments_h: 32,
+      segments_h: 16,
     },
   );
   waterPillar.materialLabelSecondary = PIRATE_MATERIAL_AMBIENT_ONLY + "_WATER";
@@ -152,20 +154,20 @@ function buildSceneObjects(preview = false) {
   dancer = buildBasicDancer({
     materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
     materialLabelSecondary: PIRATE_MATERIAL_AMBIENT_ONLY,
-    programLabel: SHADER_PROGRAM_WATER
+    programLabel: SHADER_PROGRAM_WATER,
   });
+
   if (preview) {
     dancer.torso.position = [14, 11, 30];
-    items.push([
-      {
-        object: dancer.torso,
-        programLabel: SHADER_PROGRAM_WATER,
-        materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
-        options: { addChildren: true },
-      },
-    ]);
+    items.push({
+      object: dancer.torso,
+      programLabel: SHADER_PROGRAM_WATER,
+      materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
+      options: { addChildren: true },
+    });
   } else {
     dancer.torso.scale = [50, 50, 50];
+    dancer.torso.position = [0, 900, 700];
     shipItem.object.addChild(dancer.torso);
   }
 

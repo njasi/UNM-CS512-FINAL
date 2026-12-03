@@ -186,7 +186,12 @@ void main() {
   mat4 M = uModelViewMatrix * uModelTransformationMatrix * uWorldTransformationMatrix * T * R * S;
   mat3 mv = mat3(M);
 
-  vPosition = (M * vec4(aPosition, 1.0f)).xyz + vec3(wave, wave, -wave);
+  vec3 wavyNess = vec3(wave, wave, 2. * wave);
+  // if(uScale.x > 20.f) {
+    wavyNess *= 0.2f;
+  // }
+
+  vPosition = (M * vec4(aPosition, 1.0f)).xyz + wavyNess;
   vNormal = transpose(inverse(mv)) * aNormal;
   vTangent = mv * aTangent;
   vColor = aColor;
