@@ -51,6 +51,7 @@ export function registerScenePirate(scene) {
     onEnter,
     onExit: (scene)=>{  if(scene.scoreKeeper) {
       scene.scoreKeeper.stop()
+      scene.scoreKeeper.reset()
     }},
     update,
     passes: { [RENDER_PASS_BASIC]: true },

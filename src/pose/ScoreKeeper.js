@@ -8,7 +8,8 @@ export class ScoreKeeper {
 
     reset() {
         this.scores = {}
-        this.total = undefined
+        this.total = 0
+        this.samples = 0
         this.displayScores()
     }
 
@@ -23,9 +24,13 @@ export class ScoreKeeper {
     computeScore(userDancer, videoDancer) {
         if (this.isScoring && userDancer && videoDancer) {
             let { scores, total } = comparePoses(userDancer, videoDancer)
-            this.total = this.total
-                ? this.total + (total - this.total) * this.alpha
+            this.total += total
+            this.totalScore = this.totalScore
+                ? (this.totalScore * this.samples + total) / (this.samples + 1)
                 : total
+
+            if (this.samples < 1000) this.samples++
+
             for (let label in scores) {
                 this.scores[label] = this.scores[label]
                     ? this.scores[label] +
@@ -38,8 +43,8 @@ export class ScoreKeeper {
     }
 
     displayScores() {
-        document.getElementById("total").innerHTML = this.total
-            ? this.total.toFixed(4)
+        document.getElementById("total").innerHTML = this.totalScore
+            ? this.totalScore.toFixed(4)
             : "--"
         for (let label in this.scores) {
             document.getElementById(label).innerHTML = this.scores[label]
