@@ -1,0 +1,26 @@
+// dance video for each scene name, played with sound in the right box (video2)
+const SONG_VIDEOS = {
+    SCENE_SIMPLE:         "./src/dancer/savedDances/Samba.mp4",
+    SCENE_PIRATE_PREVIEW: "./src/dancer/savedDances/SoulTrain.mp4",
+    SCENE_PIRATE:         "./src/dancer/savedDances/SoulTrain.mp4",
+}
+
+let currentScene
+
+export function updateSongVideo(sceneName) {
+    if (sceneName === currentScene) return
+    currentScene = sceneName
+    const src = SONG_VIDEOS[sceneName]
+    if (!src) return
+
+    const video = document.getElementById("video2")
+    video.srcObject = null
+    video.src = src
+    video.loop = true
+    video.muted = false
+    video.play().catch(() => {
+        video.muted = true
+        video.play()
+        document.addEventListener("click", () => { video.muted = false }, { once: true })
+    })
+}
