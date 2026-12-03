@@ -1,4 +1,4 @@
-import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE } from "../../scenes";
+import { SCENE_PIRATE, SCENE_PIRATE_PREVIEW, SCENE_SIMPLE, SCENE_STAGE } from "../../scenes";
 
 const MENU_ITEMS = [
   {
@@ -18,6 +18,15 @@ const MENU_ITEMS = [
     id: SCENE_PIRATE_PREVIEW,
     gameId: SCENE_PIRATE,
     selected: true,
+  },
+  {
+    title: "Jellyous",
+    subtitle: "......",
+    difficulty: "Hard",
+    number: "02",
+    id: SCENE_STAGE,
+    gameId: SCENE_STAGE,
+    selected: false,
   },
 ];
 

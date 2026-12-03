@@ -22,7 +22,7 @@ const {
 
 const { cacheOBJ } = require("PotatoEngine/src/objects/loaders")
 const { setupPoseEstimation } = require("./pose")
-const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes")
+const { registerSceneSimple, SCENE_SIMPLE, registerSceneStage } = require("./scenes")
 const { addSky, updateSky } = require("./setup/sky")
 const { updateSongVideo } = require("./setup/songVideos")
 const {
@@ -55,6 +55,7 @@ const cameraCB = flight.setupKeyboardControls(scene)
 function registerScenes() {
     registerSceneSimple(scene)
     registerScenePirate(scene)
+    registerSceneStage(scene)
 }
 
 /**
