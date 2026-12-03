@@ -24,6 +24,7 @@ const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
 const { setupPoseEstimation } = require("./pose");
 const { registerSceneSimple, SCENE_SIMPLE } = require("./scenes");
 const { addSky, updateSky } = require("./setup/sky");
+const { updateSongVideo } = require("./setup/songVideos");
 const {
   SCENE_PIRATE,
   registerScenePirate,
@@ -65,7 +66,8 @@ function updateScene(dt) {
 
   syncProperties();
   cameraCB(dt);
-  // updateSky(dancer)
+  updateSky(scene.userPoseCanvas?.dancer)
+  updateSongVideo(scene.currentSceneState)
 }
 
 scene.setUpdateCB(updateScene);
@@ -140,7 +142,7 @@ async function main() {
   addPrograms(scene);
   RayRenderPass.add(scene, SHADER_PROGRAM_RAY);
   addBasicRenderPass(scene);
-  // addSky(scene)
+  addSky(scene, "video2")
 
   addMaterials(scene);
   addTextures(scene);
