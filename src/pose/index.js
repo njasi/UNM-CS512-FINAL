@@ -7,7 +7,6 @@ export function setupPoseEstimation(
     inputVideoId,
     inputCanvasId,
     webCameraSelectId,
-    poseModelSelectId,
     thresholdSelectId,
     thresholdValueId,
     smoothingSelectId,
@@ -15,7 +14,6 @@ export function setupPoseEstimation(
 ) {
     return new Promise((resolve, reject) => {
         const camSelect = document.getElementById(webCameraSelectId)
-        const modelSelect = document.getElementById(poseModelSelectId)
         const thresholdSlider = document.getElementById(thresholdSelectId)
         const thresholdValue = document.getElementById(thresholdValueId)
         const smoothingSlider = document.getElementById(smoothingSelectId)
@@ -49,10 +47,6 @@ export function setupPoseEstimation(
                 }
             })
         }
-
-        /*modelSelect.onchange = (event) => {
-            userPoseCanvas.poseEstimator.load(event.target.value)
-        }*/
 
         let userPoseCanvas, videoPoseCanvas
         videoPoseCanvas = new PoseVideoCanvas(
