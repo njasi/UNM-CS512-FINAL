@@ -30,6 +30,8 @@ const {
   registerScenePirate,
   SCENE_PIRATE_PREVIEW,
 } = require("./scenes/pirate");
+const { registerSceneTV } = require("./scenes/tv")
+const { registerSceneModern } = require("./scenes/modern")
 const { setupInputControls } = require("./setup/interface");
 const { setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
 const { rgba } = require("PotatoEngine/src/util/color");
@@ -55,8 +57,10 @@ const cameraCB = flight.setupKeyboardControls(scene);
  * in src/setup/interface/menu.js
  */
 function registerScenes() {
-  registerSceneSimple(scene);
-  registerScenePirate(scene);
+    registerSceneSimple(scene)
+    registerScenePirate(scene)
+    registerSceneTV(scene)
+    registerSceneModern(scene)
 }
 
 const demoWrapper = document.getElementById("canvas-wrapper");

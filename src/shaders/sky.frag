@@ -723,7 +723,7 @@ vec4 sky(Ray ray) {
         r += fract((p.x + p.y) * p.z);
       }
       //vec2 cn = curlNoise(uv * 20.0, u_time*area*2.0);
-      vec2 cn = curlNoise(uv * 20.0 + vec2(amp) * 0.5 * (1.0 - area), u_time*area*2.0);
+      vec2 cn = curlNoise(uv * 20.0 + vec2(amp * 0.5) * 0.5 * (1.0 - area), u_time*area*2.0);
       vec3 rslt = vec3(cn * 0.25 * 0.5, .5)*r;
       float rsltf = (rslt.x*rslt.y*rslt.z)*.3;
       vec3 addback = vec3(rsltf,rsltf,rsltf)*(rslt*rsltf)+rsltf;
