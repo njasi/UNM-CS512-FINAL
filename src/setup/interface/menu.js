@@ -32,7 +32,7 @@ const MENU_ITEMS = [
     gameId: SCENE_PIRATE,
     selected: true,
   },
-  {
+  /*{
     title: "Jellyous",
     subtitle: "......",
     difficulty: "Hard",
@@ -40,12 +40,12 @@ const MENU_ITEMS = [
     id: SCENE_STAGE,
     gameId: SCENE_STAGE,
     selected: false,
-  },
+  },*/
   {
     title: "Madrone",
     subtitle: "Beautiful Modern Flow",
     difficulty: "Very Hard",
-    number: "03",
+    number: "02",
     id: SCENE_MODERN_PREVIEW,
     gameId: SCENE_MODERN,
     selected: false,
@@ -54,7 +54,7 @@ const MENU_ITEMS = [
     title: "SchnipselTerror",
     subtitle: "Gabber Like a Boss",
     difficulty: "Brutal",
-    number: "04",
+    number: "03",
     id: SCENE_TV_PREVIEW,
     gameId: SCENE_TV,
     selected: false,
@@ -63,7 +63,7 @@ const MENU_ITEMS = [
     title: "Utah a Little Teapot",
     subtitle: "UT-eapot-AH",
     difficulty: "Easy",
-    number: "05",
+    number: "04",
     id: SCENE_TEAPOT_VOID_PREVIEW,
     gameId: SCENE_TEAPOT_VOID,
   },

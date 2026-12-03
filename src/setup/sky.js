@@ -15,6 +15,8 @@ function skyForScene(name) {
         case "SCENE_TV":             return 4
         case "SCENE_MODERN_PREVIEW": return 3
         case "SCENE_MODERN":         return 3
+        case "SCENE_TEAPOT_VOID":         return 1
+        case "SCENE_TEAPOT_VOID_PREVIEW": return 1
         default:                     return 0
     }
 }

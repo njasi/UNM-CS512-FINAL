@@ -45,7 +45,7 @@ export function registerSceneTeapot(scene) {
       [RENDER_PASS_BASIC]: true,
       [RENDER_PASS_TRANSPARENT]: false,
       [RayRenderPass.RENDER_PASS_RAY]: false,
-      [RENDER_PASS_SKY]: false,
+      //[RENDER_PASS_SKY]: false,
     },
   });
 
@@ -57,7 +57,7 @@ export function registerSceneTeapot(scene) {
       [RENDER_PASS_BASIC]: true,
       [RENDER_PASS_TRANSPARENT]: false,
       [RayRenderPass.RENDER_PASS_RAY]: false,
-      [RENDER_PASS_SKY]: false,
+      //[RENDER_PASS_SKY]: false,
     },
   });
 

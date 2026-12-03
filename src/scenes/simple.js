@@ -37,8 +37,8 @@ export function registerSceneSimple(scene) {
  * NOTE: in a ray traced scene, lights are also objects
  */
 function buildSimpleSceneObjects() {
-  const sphere = generateSphereObject("sampleSphere", rgb(255, 0, 0), 16, 1);
-  sphere.position = [-10, 0, 0];
+  //const sphere = generateSphereObject("sampleSphere", rgb(255, 0, 0), 16, 1);
+  //sphere.position = [-10, 0, 0];
 
   // TODO: seems like dancer is entangled with the other logic, unsure how to seperate it
   // maybe just messily tacking the dancer onto the scene object would work
@@ -47,11 +47,11 @@ function buildSimpleSceneObjects() {
   dancer = buildBasicDancer();
 
   return [
-    {
+    /*{
       object: sphere,
       programLabel: SHADER_PROGRAM_PHONG,
       materialLabel: MAT_DANCER,
-    },
+    },*/
     {
       object: dancer.torso,
       programLabel: SHADER_PROGRAM_PHONG,
