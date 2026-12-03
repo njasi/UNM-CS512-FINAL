@@ -93,9 +93,12 @@ export function setupMenuButtons(switchPreviewCb, target = document) {
       selectedDanceName.innerHTML = title;
       playingTrack.innerHTML = title;
 
-      selectedSongId = e.currentTarget.id;
-      selectedSongGameId = e.currentTarget.getAttribute("data-game-id");
-      switchPreviewCb(selectedSongId);
+      if (selectedSongId !== e.currentTarget.id) {
+        selectedSongId = e.currentTarget.id;
+        selectedSongGameId = e.currentTarget.getAttribute("data-game-id");
+
+        switchPreviewCb(selectedSongId);
+      }
     });
   });
 
