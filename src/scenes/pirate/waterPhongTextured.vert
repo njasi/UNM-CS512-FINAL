@@ -174,7 +174,7 @@ void main() {
   wave += waveAmplitude * 0.3f * sin(dot(aPosition.xz, normalize(vec2(0.5f, 1))) * 2.0f * 3.14159f / 20.f - uTime / 2.f);
   wave += waveAmplitude * 0.2f * sin(dot(aPosition.xz, normalize(vec2(-.4f, .3f))) * 2.0f * 3.14159f / 15.f - uTime);
 
-  mat4 T = translate3D(uPosition.x + wave, uPosition.y + wave, uPosition.z + wave);
+  mat4 T = translate3D(uPosition.x, uPosition.y, uPosition.z);
   mat4 S = scaling3D(uScale.x, uScale.y, uScale.z);
   mat4 R;
   if(uBVH == 0) {
@@ -186,7 +186,12 @@ void main() {
   mat4 M = uModelViewMatrix * uModelTransformationMatrix * uWorldTransformationMatrix * T * R * S;
   mat3 mv = mat3(M);
 
-  vPosition = (M * vec4(aPosition, 1.0f)).xyz;
+  vec3 wavyNess = vec3(wave, wave, 2. * wave);
+  // if(uScale.x > 20.f) {
+    // wavyNess *= 1.0f;
+  // }
+
+  vPosition = (M * vec4(aPosition, 1.0f)).xyz + wavyNess;
   vNormal = transpose(inverse(mv)) * aNormal;
   vTangent = mv * aTangent;
   vColor = aColor;

@@ -7,6 +7,7 @@ import {
 export const SHADER_PROGRAM_RAY = "SHADER_PROGRAM_RAY"
 export const SHADER_PROGRAM_PHONG = "SHADER_PROGRAM_PHONG"
 export const SHADER_PROGRAM_WATER = "SHADER_PROGRAM_WATER"
+export const SHADER_PROGRAM_WATER_DANCER = "SHADER_PROGRAM_WATER_DANCER"
 export const SHADER_PROGRAM_PROCEDURAL = "SHADER_PROGRAM_PROCEDURAL"
 export let rayProgram
 
@@ -39,6 +40,13 @@ export function addPrograms(scene) {
     scene.createProgram(
         SHADER_PROGRAM_WATER, 
         "./src/scenes/pirate/waterPhongTextured.vert",
+        "./PotatoEngine/src/shaders/fragment/phongTextured.frag",
+        PhongShaderProgram
+    )
+
+    scene.createProgram(
+        SHADER_PROGRAM_WATER_DANCER, 
+        "./src/scenes/pirate/waterPhongTexturedDancer.vert",
         "./PotatoEngine/src/shaders/fragment/phongTextured.frag",
         PhongShaderProgram
     )

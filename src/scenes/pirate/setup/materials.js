@@ -15,6 +15,7 @@ import {
 import {
   SHADER_PROGRAM_PHONG,
   SHADER_PROGRAM_WATER,
+  SHADER_PROGRAM_WATER_DANCER,
 } from "../../../setup/programs";
 import {
   PIRATE_TEXTURE_FOAM_COLOR_RAMP,
@@ -31,6 +32,7 @@ import {
 // export const SHADER_PROGRAM_WATER = "phong_water";
 
 export const PIRATE_MATERIAL_AMBIENT_ONLY = "PIRATE_MATERIAL_AMBIENT_ONLY";
+export const PIRATE_MATERIAL_AMBIENT_ONLY_DANCER = "PIRATE_MATERIAL_AMBIENT_ONLY_DANCER";
 export const PIRATE_MATERIAL_SHINY = "PIRATE_MATERIAL_SHINY";
 export const PIRATE_MATERIAL_FLAT = "PIRATE_MATERIAL_FLAT";
 
@@ -38,6 +40,7 @@ export const PIRATE_MATERIAL_METAL = "PIRATE_MATERIAL_METAL";
 export const PIRATE_MATERIAL_SHIP = "PIRATE_MATERIAL_SHIP";
 export const PIRATE_MATERIAL_WOOD = "PIRATE_MATERIAL_WOOD";
 export const PIRATE_MATERIAL_SEA_COMPLETE = "PIRATE_MATERIAL_SEA_COMPLETE";
+export const PIRATE_MATERIAL_SEA_COMPLETE_BIG = "PIRATE_MATERIAL_SEA_COMPLETE_BIG";
 
 /**
  * Add all the needed materials to the scene
@@ -48,6 +51,10 @@ export function addMaterialsPirate(scene) {
   scene.addMaterial(
     ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY + "_WATER"),
     SHADER_PROGRAM_WATER,
+  );
+  scene.addMaterial(
+    ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY_DANCER),
+    SHADER_PROGRAM_WATER_DANCER,
   );
   scene.addMaterial(
     ambientOnly(PIRATE_MATERIAL_AMBIENT_ONLY),
@@ -80,7 +87,36 @@ export function addMaterialsPirate(scene) {
       textureLabel: PIRATE_TEXTURE_SEA_DISPLACEMENT,
       extraUniforms: {
         uDisplacementStrength: 0.3,
-        [TexturedMaterial.U_TILE]: [3 * 0.5, 3 * 0.5 * 0.5],
+        [TexturedMaterial.U_TILE]: [3 * 0.5, 3 * 0.5],
+      },
+    },
+    [TexturedMaterial.TEXTURE_TYPE_COLOR_RAMP]: {
+      textureLabel: PIRATE_TEXTURE_FOAM_COLOR_RAMP,
+    },
+    [TexturedMaterial.TEXTURE_TYPE_COLOR_RAMP2]: {
+      textureLabel: PIRATE_TEXTURE_FOAM_COLOR_RAMP2,
+    },
+  });
+
+  // texture mats
+  const seaBig = new TexturedMaterial(PIRATE_MATERIAL_SEA_COMPLETE_BIG, {
+    [TexturedMaterial.TEXTURE_TYPE_ALBEDO]: {
+      textureLabel: PIRATE_TEXTURE_SEA,
+      extraUniforms: {
+        [TexturedMaterial.U_TILE]: [7 * 0.2, 7 * 0.2],
+      },
+    },
+    [TexturedMaterial.TEXTURE_TYPE_ALBEDO2]: {
+      textureLabel: PIRATE_TEXTURE_SEA,
+      extraUniforms: {
+        [TexturedMaterial.U_TILE]: [12 * 0.2, 12 * 0.2],
+      },
+    },
+    [TexturedMaterial.TEXTURE_TYPE_DISPLACEMENT]: {
+      textureLabel: PIRATE_TEXTURE_SEA_DISPLACEMENT,
+      extraUniforms: {
+        uDisplacementStrength: 0.3,
+        [TexturedMaterial.U_TILE]: [3 * 0.2, 3 * 0.2],
       },
     },
     [TexturedMaterial.TEXTURE_TYPE_COLOR_RAMP]: {
@@ -124,6 +160,7 @@ export function addMaterialsPirate(scene) {
   });
 
   scene.addMaterial(sea, SHADER_PROGRAM_WATER);
+  scene.addMaterial(seaBig, SHADER_PROGRAM_WATER_DANCER);
   scene.addMaterial(woodMaterial, SHADER_PROGRAM_PHONG);
   scene.addMaterial(metalMaterial, SHADER_PROGRAM_PHONG);
   scene.addMaterial(ship, SHADER_PROGRAM_PHONG);
