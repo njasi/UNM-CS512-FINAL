@@ -30,6 +30,10 @@ export function setInterpolatedInnerShadow(
   );
 }
 
+export function hideShadow(element) {
+  element.style.setProperty("--score-shadow", undefined)
+}
+
 /**
  *
  * @param {VideoHTMLELEMENT} video

@@ -33,7 +33,7 @@ const {
 const { registerSceneTV } = require("./scenes/tv")
 const { registerSceneModern } = require("./scenes/modern")
 const { setupInputControls } = require("./setup/interface");
-const { setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
+const { hideShadow, setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
 const { rgba } = require("PotatoEngine/src/util/color");
 
 const scene = new Scene("glcanvas");
@@ -71,19 +71,15 @@ const demoWrapper = document.getElementById("canvas-wrapper");
 function updateScene(dt) {
   requestAnimationFrame(scene.render);
 
-  //////////////////////////////////////////
-  // TODO replace score with actual score //
-  // and choose good colors lol           //
-  //////////////////////////////////////////
-
   if (scene.state === "GAME") {
-    //const score = Math.abs(Math.sin(scene.time / 10000));
     const score = scene.scoreKeeper.totalScore
 
     setInterpolatedInnerShadow(demoWrapper, score, [255, 0, 0], [0, 0, 255], {
       blur: 200,
       spread: -1,
     });
+  } else {
+    hideShadow(demoWrapper)
   }
 
   syncProperties();
