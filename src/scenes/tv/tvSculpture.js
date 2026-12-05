@@ -197,6 +197,22 @@ void main() {
   const openCubeMesh = createMesh(createOpenCube());
   const planeMesh = createMesh(createPlane());
 
+  function withTVTextureUpload(texture, data, upload) {
+    const previousBinding = gl.getParameter(gl.TEXTURE_BINDING_2D);
+    const previousFlipY = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+    const previousColorSpace = gl.getParameter(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL);
+    try {
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, data ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL);
+      return upload();
+    } finally {
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, previousFlipY);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, previousColorSpace);
+      gl.bindTexture(gl.TEXTURE_2D, previousBinding);
+    }
+  }
+
   // Upload an image into an existing texture. Set data for maps that hold numbers rather than
   // colors (normal and height maps), so the browser doesn't color-correct them. onLoad (which
   // receives the image) and onError are optional callbacks.
@@ -204,12 +220,12 @@ void main() {
     const image = new Image();
     image.onerror = onError;
     image.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);  // images start at the top row, texture coordinates at the bottom
-      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, data ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      // NOTE: make sure tate is restored beforedoing anyrhing else
+      withTVTextureUpload(texture, data, () => {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      });
       if (url.startsWith("blob:")) URL.revokeObjectURL(url);
       onLoad(image);
     };
@@ -319,11 +335,11 @@ void main() {
   // Copy the video's current frame into its texture; called once per render
   function updateVideoTexture(v) {
     if (v.blocked || v.video.readyState < v.video.HAVE_CURRENT_DATA) return;
-    gl.bindTexture(gl.TEXTURE_2D, v.texture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
     try {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v.video);
+      // make sure we do not leave flipY enabled for data uploads elsewhere
+      withTVTextureUpload(v.texture, false, () => {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v.video);
+      });
     } catch (e) {
       // WebGL refuses video from another site that doesn't allow it. Stop trying, so the
       // error doesn't end the render loop; the screens stay black and the rest still draws.
