@@ -9,6 +9,7 @@ let sceneRef
 function skyForScene(name) {
     switch (name) {
         case "SCENE_SIMPLE":         return 0
+        case "SCENE_SIMPLE":         return 0
         case "SCENE_PIRATE_PREVIEW": return 1
         case "SCENE_PIRATE":         return 1
         case "SCENE_TV_PREVIEW":     return 4

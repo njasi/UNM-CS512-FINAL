@@ -28,7 +28,7 @@ const PLATFORM_Z = -4;
 // how fast the floor lights turn about the dancer, in radians a second: one turn every 4 seconds (about 1.57)
 const FLOOR_LIGHTS_SPEED = 2 * Math.PI / 4;
 
-let dancer;
+let actors = {};
 
 /**
  * Register the TV scene into the scene
@@ -44,15 +44,15 @@ export function registerSceneTV(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: buildSceneObjects("game"),
       lights: buildSceneLights(),
     }),
     onEnter,
     update,
-    onExit: (scene)=>{  if(scene.scoreKeeper) {
-      scene.scoreKeeper.stop()
-      scene.scoreKeeper.reset()
-    }
+    onExit: (scene)=>{
+      if(scene.scoreKeeper) {
+        scene.scoreKeeper.stop()
+      }
       scene.setRenderPassEnabled(RENDER_PASS_TV, false);
     },
     passes: {
@@ -68,7 +68,7 @@ export function registerSceneTV(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: buildSceneObjects("preview"),
       lights: buildSceneLights(),
     }),
     onEnter: onEnterPreview,
@@ -87,7 +87,7 @@ export function registerSceneTV(scene) {
  * build objects for the TV scene: the floor and the dancer
  * (the TVs are drawn by their own render pass, see tvSculpture.js)
  */
-function buildSceneObjects() {
+function buildSceneObjects(mode) {
   const items = [];
 
   // a square platform, big enough for the dancer and the TVs
@@ -102,13 +102,13 @@ function buildSceneObjects() {
     materialLabel: TV_MATERIAL_FLOOR,
   });
 
-  dancer = buildCylinderDancer({
+  actors[mode] = buildCylinderDancer({
     materialLabel: TV_MATERIAL_DANCER,
     programLabel: SHADER_PROGRAM_TV_DANCER,
   });
 
   items.push({
-    object: dancer.torso,
+    object: actors[mode].torso,
     programLabel: SHADER_PROGRAM_TV_DANCER,
     materialLabel: TV_MATERIAL_DANCER,
     options: { addChildren: true },
@@ -158,11 +158,9 @@ function update(dt) {
  * @param {Scene} scene
  */
 function onEnter(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
-  }
-  if(scene.scoreKeeper) {
-    scene.scoreKeeper.reset()
+  if (scene.videoPoseCanvas && scene.userPoseCanvas && scene.scoreKeeper) {
+    scene.videoPoseCanvas.resetDancer();
+    scene.userPoseCanvas.dancer = actors["game"];
     scene.scoreKeeper.start()
   }
   scene.camera.x = 0;
@@ -179,8 +177,9 @@ function onEnter(scene) {
  * @param {Scene} scene
  */
 function onEnterPreview(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
+  if (scene.userPoseCanvas && scene.videoPoseCanvas) {
+    scene.videoPoseCanvas.dancer = actors["preview"];
+    scene.userPoseCanvas.dancer = undefined;
   }
   scene.camera.x = 0;
   scene.camera.y = -2;

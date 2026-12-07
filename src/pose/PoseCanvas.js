@@ -126,26 +126,7 @@ export class PoseVideoCanvas extends PoseCanvas {
     constructor(canvasId, videoId, src) {
         super(canvasId, videoId)
 
-        this.dancer = {
-            torso: { rotation: [0, 0, 0] },
-            neck: { rotation: [0, 0, 0] },
-            leftArm: {
-                shoulder: { rotation: [0, 0, 0] },
-                elbow: { rotation: [0, 0, 0] }
-            },
-            rightArm: {
-                shoulder: { rotation: [0, 0, 0] },
-                elbow: { rotation: [0, 0, 0] }
-            },
-            leftLeg: {
-                hip: { rotation: [0, 0, 0] },
-                knee: { rotation: [0, 0, 0] }
-            },
-            rightLeg: {
-                hip: { rotation: [0, 0, 0] },
-                knee: { rotation: [0, 0, 0] }
-            }
-        }
+        this.resetDancer()
 
         this._preprocessing = {}
 
@@ -256,26 +237,7 @@ export class PoseVideoCanvas extends PoseCanvas {
                 this.canvas.height = height
             }
 
-            let dancer = {
-                torso: { rotation: [0, 0, 0] },
-                neck: { rotation: [0, 0, 0] },
-                leftArm: {
-                    shoulder: { rotation: [0, 0, 0] },
-                    elbow: { rotation: [0, 0, 0] }
-                },
-                rightArm: {
-                    shoulder: { rotation: [0, 0, 0] },
-                    elbow: { rotation: [0, 0, 0] }
-                },
-                leftLeg: {
-                    hip: { rotation: [0, 0, 0] },
-                    knee: { rotation: [0, 0, 0] }
-                },
-                rightLeg: {
-                    hip: { rotation: [0, 0, 0] },
-                    knee: { rotation: [0, 0, 0] }
-                }
-            }
+            let dancer = this.blankDancer()
             let prevDancer
 
             let startVtt
@@ -395,5 +357,32 @@ export class PoseVideoCanvas extends PoseCanvas {
             }
         }
         return false
+    }
+
+    resetDancer() {
+        this.dancer = this.blankDancer()
+    }
+
+    blankDancer() {
+        return {
+            torso: { rotation: [0, 0, 0] },
+            neck: { rotation: [0, 0, 0] },
+            leftArm: {
+                shoulder: { rotation: [0, 0, 0] },
+                elbow: { rotation: [0, 0, 0] }
+            },
+            rightArm: {
+                shoulder: { rotation: [0, 0, 0] },
+                elbow: { rotation: [0, 0, 0] }
+            },
+            leftLeg: {
+                hip: { rotation: [0, 0, 0] },
+                knee: { rotation: [0, 0, 0] }
+            },
+            rightLeg: {
+                hip: { rotation: [0, 0, 0] },
+                knee: { rotation: [0, 0, 0] }
+            }
+        }
     }
 }

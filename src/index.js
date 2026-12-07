@@ -117,9 +117,9 @@ async function initDancingTM() {
   // const { videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
   const { scoreKeeper, videoPoseCanvas, userPoseCanvas, poseEstimator } = vals;
 
-  if (dancer) {
+  /*if (dancer) {
     userPoseCanvas.dancer = dancer;
-  }
+  }*/
 
   // slap it into the scene for simplicity sake
   scene.scoreKeeper = scoreKeeper;

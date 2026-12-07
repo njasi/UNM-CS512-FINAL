@@ -40,7 +40,7 @@ export const SCENE_PIRATE_PREVIEW = "SCENE_PIRATE_PREVIEW";
 const CAMERA_RADIUS = Math.hypot(4 - 0.2, 11 - 4);
 const ROTATION_RATE = 10000;
 
-let dancer;
+let actors = {};
 
 /**
  * Register the simple scene into the scene
@@ -52,13 +52,15 @@ export function registerScenePirate(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: buildSceneObjects("game"),
       lights: buildSceneLights(),
     }),
     onEnter,
-    onExit: (scene)=>{  if(scene.scoreKeeper) {
-      scene.scoreKeeper.stop()
-    }},
+    onExit: (scene)=>{
+      if(scene.scoreKeeper) {
+        scene.scoreKeeper.stop()
+      }
+    },
     update,
     passes: {
       [RENDER_PASS_BASIC]: true,
@@ -72,7 +74,7 @@ export function registerScenePirate(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: (() => buildSceneObjects(true))(),
+      objects: (() => buildSceneObjects("preview"))(),
       lights: buildSceneLights(),
     }),
     onEnter: onEnterPreview,
@@ -142,8 +144,8 @@ export function registerScenePirate(scene) {
  *
  * NOTE: in a ray traced scene, lights are also objects
  */
-function buildSceneObjects(preview = false) {
-  console.log("building scene object for pirate", preview);
+function buildSceneObjects(mode) {
+  console.log("building scene object for pirate", mode);
 
   const items = [];
 
@@ -169,21 +171,21 @@ function buildSceneObjects(preview = false) {
 
   const shipItem = makeShipBundle();
 
-  dancer = buildCylinderDancer({
+  actors[mode] = buildCylinderDancer({
     materialLabel: PIRATE_MATERIAL_SEA_COMPLETE_BIG,
     materialLabelSecondary: PIRATE_MATERIAL_AMBIENT_ONLY_DANCER,
     programLabel: SHADER_PROGRAM_WATER_DANCER,
   });
 
-  if (preview) {
-    dancer.torso.position = [14, 11, 30];
+  if (mode==="preview") {
+    actors[mode].torso.position = [14, 11, 30];
   } else {
-    dancer.torso.scale = [0.4, 0.4, 0.4];
-    dancer.torso.position = [0, 6.5, 4];
+    actors[mode].torso.scale = [0.4, 0.4, 0.4];
+    actors[mode].torso.position = [0, 6.5, 4];
   }
 
   items.push({
-    object: dancer.torso,
+    object: actors[mode].torso,
     programLabel: SHADER_PROGRAM_WATER,
     materialLabel: PIRATE_MATERIAL_SEA_COMPLETE,
     options: { addChildren: true },
@@ -213,10 +215,9 @@ function buildSceneLights() {
  * @param {Scene} scene
  */
 function onEnter(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
-  }
-  if(scene.scoreKeeper) {
+  if (scene.videoPoseCanvas && scene.userPoseCanvas && scene.scoreKeeper) {
+    scene.videoPoseCanvas.resetDancer();
+    scene.userPoseCanvas.dancer = actors["game"];
     scene.scoreKeeper.start()
   }
   scene.camera.x = -4;
@@ -234,8 +235,9 @@ function onEnter(scene) {
  * @param {Scene} scene
  */
 function onEnterPreview(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
+  if (scene.videoPoseCanvas && scene.userPoseCanvas) {
+    scene.userPoseCanvas.dancer = undefined
+    scene.videoPoseCanvas.dancer = actors["preview"];
   }
   scene.camera.x = -37;
   scene.camera.y = -15;

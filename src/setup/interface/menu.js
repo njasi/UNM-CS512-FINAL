@@ -3,6 +3,7 @@ import {
   SCENE_PIRATE,
   SCENE_PIRATE_PREVIEW,
   SCENE_SIMPLE,
+  SCENE_SIMPLE_PREVIEW,
   SCENE_STAGE,
 } from "../../scenes";
 import {
@@ -19,7 +20,7 @@ const MENU_ITEMS = [
     subtitle: "Samba no Pé",
     difficulty: "Easy",
     number: "00",
-    id: SCENE_SIMPLE,
+    id: SCENE_SIMPLE_PREVIEW,
     gameId: SCENE_SIMPLE,
     selected: false,
   },
