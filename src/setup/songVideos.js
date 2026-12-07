@@ -1,12 +1,15 @@
 // dance video for each scene name, played with sound in the right box (video2)
 const SONG_VIDEOS = {
-    SCENE_SIMPLE:         "./src/dancer/savedDances/Samba.mp4",
-    SCENE_PIRATE_PREVIEW: "./src/dancer/savedDances/SoulTrain.mp4",
-    SCENE_PIRATE:         "./src/dancer/savedDances/SoulTrain.mp4",
-    SCENE_TV_PREVIEW:     "./src/dancer/savedDances/Gabber.mp4",
-    SCENE_TV:             "./src/dancer/savedDances/Gabber.mp4",
-    SCENE_MODERN_PREVIEW: "./src/dancer/savedDances/Modern.mp4",
-    SCENE_MODERN:         "./src/dancer/savedDances/Modern.mp4",
+    SCENE_SIMPLE_PREVIEW:       "./src/dancer/savedDances/Samba.mp4",
+    SCENE_SIMPLE:               "./src/dancer/savedDances/Samba.mp4",
+    SCENE_PIRATE_PREVIEW:       "./src/dancer/savedDances/SoulTrain.mp4",
+    SCENE_PIRATE:               "./src/dancer/savedDances/SoulTrain.mp4",
+    SCENE_TV_PREVIEW:           "./src/dancer/savedDances/Gabber.mp4",
+    SCENE_TV:                   "./src/dancer/savedDances/Gabber.mp4",
+    SCENE_MODERN_PREVIEW:       "./src/dancer/savedDances/Modern.mp4",
+    SCENE_MODERN:               "./src/dancer/savedDances/Modern.mp4",
+    SCENE_TEAPOT_VOID:          "./src/dancer/savedDances/jellyous.mp4",
+    SCENE_TEAPOT_VOID_PREVIEW:  "./src/dancer/savedDances/jellyous.mp4"
 }
 
 let currentScene

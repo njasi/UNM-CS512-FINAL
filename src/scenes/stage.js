@@ -1,11 +1,10 @@
 // example simple scene that we can start with
 
 import { RayObject } from "PotatoEngine/src/objects";
-import { SHADER_PROGRAM_RAY, SHADER_PROGRAM_PHONG } from "../setup/programs";
+import { SHADER_PROGRAM_RAY } from "../setup/programs";
 import { Scene } from "PotatoEngine";
-import { buildBasicDancer, buildCylinderDancer } from "../dancer/model";
-import { rgb, rgba } from "PotatoEngine/src/util/color";
-import { MAT_DANCER } from "../setup/materials";
+import { buildCylinderDancer } from "../dancer/model";
+import { rgba } from "PotatoEngine/src/util/color";
 import { RayMaterial } from "PotatoEngine/src/materials";
 import {
   RayRenderPass,
@@ -57,14 +56,20 @@ export function registerSceneStage(scene) {
     ks: [1, 1, 1],
   });
 
-  const dancer = new RayMaterial(RAY_MAT_DANCER, {
+  const dancerMaterial = new RayMaterial(RAY_MAT_DANCER, {
     ka: [1, 0, 0],
     kd: [1, 0, 0],
     ks: [1, 0, 0],
   });
 
-  scene.addMaterial(light, SHADER_PROGRAM_RAY);
-  scene.addMaterial(glass, SHADER_PROGRAM_RAY);
+  const rayPass = scene.getRenderPass(RayRenderPass.RENDER_PASS_RAY);
+  for (const material of [light, glass, dancerMaterial]) {
+    scene.addMaterial(material, SHADER_PROGRAM_RAY);
+    // double validate that the raypass actually has the material
+    if (!rayPass.materialMap.has(material.label)) {
+      rayPass.addMaterial(material);
+    }
+  }
 }
 
 /**
@@ -79,15 +84,15 @@ function buildSimpleSceneObjects() {
     light: true,
     lightPower: 6,
     materialIndex: -2,
-    // materialLabel: RAY_MAT_LIGHT,
+    materialLabel: RAY_MAT_LIGHT,
     passes: [RayRenderPass.RENDER_PASS_RAY],
   });
 
   dancer = buildCylinderDancer({
     ray: true,
     programLabel: SHADER_PROGRAM_RAY,
-    materialIndex:-3,
-    // materialLabel: RAY_MAT_DANCER,
+    materialIndex: -2,
+    materialLabel: RAY_MAT_DANCER,
   });
 
   return [
@@ -95,15 +100,11 @@ function buildSimpleSceneObjects() {
       object: light,
       programLabel: SHADER_PROGRAM_RAY,
       materialLabel: RAY_MAT_LIGHT,
-      // materialLabel: RAY_MAT_LIGHT,
-      materialIndex: -2,
     },
     {
       object: dancer.torso,
       programLabel: SHADER_PROGRAM_RAY,
-      materialLabel: RAY_MAT_LIGHT,
-      // materialLabel: RAY_MAT_LIGHT,
-      materialIndex: -3,
+      materialLabel: RAY_MAT_DANCER,
       options: {
         addChildren: true,
       },
@@ -125,9 +126,16 @@ function buildSimpleSceneLights() {
  * @param {Scene} scene
  */
 function onEnter(scene) {
+  if (scene.userPoseCanvas) {
+    scene.userPoseCanvas.dancer = dancer;
+  }
+  if(scene.scoreKeeper) {
+    scene.scoreKeeper.reset()
+    scene.scoreKeeper.start()
+  }
   scene.camera.x = 0;
   scene.camera.y = 0;
-  scene.camera.z = -5;
+  scene.camera.z = -6.5;
 
   scene.camera.yaw = 0;
   scene.camera.pitch = 0;

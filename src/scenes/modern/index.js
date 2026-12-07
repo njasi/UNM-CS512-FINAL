@@ -43,7 +43,7 @@ const WANDER_TRANSLATE = [8, 8, 8];
 const WANDER_ROTATE = 0.6;
 const WANDER_SPEED = 0.16;
 
-let dancer;
+let actors = {};
 
 /**
  * Register the modern scene into the scene
@@ -66,15 +66,16 @@ export function registerSceneModern(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: buildSceneObjects("game"),
       lights: buildSceneLights(),
     }),
     onEnter,
     update,
-    onExit: (scene)=>{  if(scene.scoreKeeper) {
-      scene.scoreKeeper.stop()
-      scene.scoreKeeper.reset()
-    }},
+    onExit: (scene)=>{
+      if(scene.scoreKeeper) {
+        scene.scoreKeeper.stop()
+      }
+    },
     passes: {
       [RENDER_PASS_BASIC]: true,
       [RENDER_PASS_TRANSPARENT]: false,
@@ -87,7 +88,7 @@ export function registerSceneModern(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: buildSceneObjects("preview"),
       lights: buildSceneLights(),
     }),
     onEnter: onEnterPreview,
@@ -103,16 +104,16 @@ export function registerSceneModern(scene) {
 /**
  * build objects for the modern scene: just the dancer
  */
-function buildSceneObjects() {
+function buildSceneObjects(mode) {
   const items = [];
 
-  dancer = buildCylinderDancer({
+  actors[mode] = buildCylinderDancer({
     materialLabel: MODERN_MATERIAL_DANCER,
     programLabel: SHADER_PROGRAM_PHONG,
   });
 
   items.push({
-    object: dancer.torso,
+    object: actors[mode].torso,
     programLabel: SHADER_PROGRAM_PHONG,
     materialLabel: MODERN_MATERIAL_DANCER,
     options: { addChildren: true },
@@ -197,11 +198,9 @@ function update(dt) {
  * @param {Scene} scene
  */
 function onEnter(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
-  }
-  if(scene.scoreKeeper) {
-    scene.scoreKeeper.reset()
+  if (scene.videoPoseCanvas && scene.userPoseCanvas && scene.scoreKeeper) {
+    scene.videoPoseCanvas.resetDancer();
+    scene.userPoseCanvas.dancer = actors["game"];
     scene.scoreKeeper.start()
   }
   scene.camera.x = 0;
@@ -218,8 +217,9 @@ function onEnter(scene) {
  * @param {Scene} scene
  */
 function onEnterPreview(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
+  if (scene.videoPoseCanvas && scene.userPoseCanvas) {
+    scene.userPoseCanvas.dancer = undefined
+    scene.videoPoseCanvas.dancer = actors["preview"];
   }
   scene.camera.x = 0;
   scene.camera.y = -1;

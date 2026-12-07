@@ -41,11 +41,16 @@ export function registerSceneTeapot(scene) {
     background: rgb(0, 0, 0),
     setup: () => buildScene("game"),
     onEnter: (scene) => onEnter(scene, "game"),
+    onExit: (scene)=>{
+      if(scene.scoreKeeper) {
+        scene.scoreKeeper.stop()
+      }
+    },
     passes: {
       [RENDER_PASS_BASIC]: true,
       [RENDER_PASS_TRANSPARENT]: false,
       [RayRenderPass.RENDER_PASS_RAY]: false,
-      [RENDER_PASS_SKY]: false,
+      //[RENDER_PASS_SKY]: false,
     },
   });
 
@@ -57,7 +62,7 @@ export function registerSceneTeapot(scene) {
       [RENDER_PASS_BASIC]: true,
       [RENDER_PASS_TRANSPARENT]: false,
       [RayRenderPass.RENDER_PASS_RAY]: false,
-      [RENDER_PASS_SKY]: false,
+      //[RENDER_PASS_SKY]: false,
     },
   });
 
@@ -185,7 +190,16 @@ function buildSceneLights() {
  * @param {Scene} scene
  */
 function onEnter(scene, mode) {
-  scene.userPoseCanvas.dancer = actors[mode];
+  if (scene.videoPoseCanvas && scene.userPoseCanvas && scene.scoreKeeper) {
+    if(mode === "preview") {
+      scene.userPoseCanvas.dancer = undefined;
+      scene.videoPoseCanvas.dancer = actors[mode];
+    } else {
+      scene.videoPoseCanvas.resetDancer();
+      scene.userPoseCanvas.dancer = actors[mode];
+      scene.scoreKeeper.start()
+    }
+  }
 
   scene.background = rgb(4, 3, 10);
   scene.camera.free = false;
