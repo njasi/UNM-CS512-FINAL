@@ -8,8 +8,8 @@ const SONG_VIDEOS = {
     SCENE_TV:                   "./src/dancer/savedDances/Gabber.mp4",
     SCENE_MODERN_PREVIEW:       "./src/dancer/savedDances/Modern.mp4",
     SCENE_MODERN:               "./src/dancer/savedDances/Modern.mp4",
-    SCENE_TEAPOT_VOID:          "./src/dancer/savedDances/jellyous.mp4",
-    SCENE_TEAPOT_VOID_PREVIEW:  "./src/dancer/savedDances/jellyous.mp4"
+    SCENE_TEAPOT_VOID:          "./src/dancer/savedDances/teapot.mp4",
+    SCENE_TEAPOT_VOID_PREVIEW:  "./src/dancer/savedDances/teapot.mp4"
 }
 
 let currentScene

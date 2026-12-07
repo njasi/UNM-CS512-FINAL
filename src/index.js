@@ -171,7 +171,7 @@ async function main() {
     scene.setLoadingMessage("Loading .obj files");
     await Promise.all([
       cacheOBJ("./public/pirate/pirate_ship.obj", "pirate_ship"),
-      cacheOBJ("./public/teapot/utah_teapot.obj", "utah_teapot"),
+      cacheOBJ("./public/teapot/utah_teapot_aligned.obj", "utah_teapot"),
     ]);
   });
 

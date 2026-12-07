@@ -20,7 +20,11 @@ import { SHADER_PROGRAM_PHONG } from "../../setup/programs";
 
 import { loadOBJ } from "PotatoEngine/src/objects/loaders";
 import { buildCylinderDancer } from "../../dancer/model";
-import { TEAPOT_MATERIAL_CERAMIC, TEAPOT_MATERIAL_PATTERN } from "./setup";
+import {
+  TEAPOT_MATERIAL_CERAMIC,
+  TEAPOT_MATERIAL_PATTERN,
+  TEAPOT_MATERIAL_PATTERN_ADJUSTED,
+} from "./setup";
 
 export const SCENE_TEAPOT_VOID = "SCENE_TEAPOT_VOID";
 export const SCENE_TEAPOT_VOID_PREVIEW = "SCENE_TEAPOT_VOID_PREVIEW";
@@ -41,9 +45,10 @@ export function registerSceneTeapot(scene) {
     background: rgb(0, 0, 0),
     setup: () => buildScene("game"),
     onEnter: (scene) => onEnter(scene, "game"),
-    onExit: (scene)=>{
-      if(scene.scoreKeeper) {
-        scene.scoreKeeper.stop()
+    onExit: (scene) => {
+      if (scene.scoreKeeper) {
+        scene.scoreKeeper.stop();
+        scene.camera.fov = 0.6; // reset to default fov
       }
     },
     passes: {
@@ -98,14 +103,16 @@ function buildScene(mode) {
   let headTeapot = loadOBJ("utah_teapot");
   headTeapot.generateColors(rgb(255, 255, 255));
   headTeapot = headTeapot.toSceneObject("TEAPOT_HEAD", SceneObject, {
-    materialLabel: TEAPOT_MATERIAL_CERAMIC,
+    materialLabel: TEAPOT_MATERIAL_PATTERN_ADJUSTED,
+    materialLabelSecondary: TEAPOT_MATERIAL_CERAMIC,
     programLabel: SHADER_PROGRAM_PHONG,
   });
   headTeapot.position = [0, -0.5, 0];
   headTeapot.scale = [0.6, 0.8, 0.6];
 
   const dancer = buildCylinderDancer({
-    materialLabel: TEAPOT_MATERIAL_CERAMIC,
+    materialLabel: TEAPOT_MATERIAL_PATTERN,
+    materialLabelSecondary: TEAPOT_MATERIAL_CERAMIC,
     programLabel: SHADER_PROGRAM_PHONG,
     headItem: headTeapot,
   });
@@ -132,7 +139,9 @@ function buildScene(mode) {
       let teapot = loadOBJ("utah_teapot");
       teapot.generateColors(rgb(255, 255, 255));
       teapot = teapot.toSceneObject(`FLOATING_TEAPOT_${index++}`, SceneObject, {
-        materialLabel: TEAPOT_MATERIAL_CERAMIC,
+        // materialLabel: TEAPOT_MATERIAL_CERAMIC,
+        materialLabel: TEAPOT_MATERIAL_PATTERN_ADJUSTED,
+        materialLabelSecondary: TEAPOT_MATERIAL_CERAMIC,
         programLabel: SHADER_PROGRAM_PHONG,
       });
 
@@ -191,13 +200,13 @@ function buildSceneLights() {
  */
 function onEnter(scene, mode) {
   if (scene.videoPoseCanvas && scene.userPoseCanvas && scene.scoreKeeper) {
-    if(mode === "preview") {
+    if (mode === "preview") {
       scene.userPoseCanvas.dancer = undefined;
       scene.videoPoseCanvas.dancer = actors[mode];
     } else {
       scene.videoPoseCanvas.resetDancer();
       scene.userPoseCanvas.dancer = actors[mode];
-      scene.scoreKeeper.start()
+      scene.scoreKeeper.start();
     }
   }
 
@@ -205,15 +214,17 @@ function onEnter(scene, mode) {
   scene.camera.free = false;
 
   if (mode === "preview") {
-    scene.camera.x = 6;
+    scene.camera.x = 0;
     scene.camera.y = 0;
-    scene.camera.z = -30;
-    scene.camera.yaw = 0;
-    scene.camera.pitch = -0.06;
+    scene.camera.z = -20;
+    scene.camera.fov = 0.8;
+    scene.camera.yaw = 0.035;
+    scene.camera.pitch = 0.025;
   } else {
     scene.camera.x = 0;
     scene.camera.y = 0;
     scene.camera.z = -22;
+    scene.camera.fov = 0.8;
     scene.camera.yaw = 0;
     scene.camera.pitch = -0.04;
   }

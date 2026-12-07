@@ -1,9 +1,11 @@
-import { common } from "PotatoEngine/src/materials";
-import { PhongShaderProgram } from "PotatoEngine/src/shaders";
+import { common, TexturedMaterial } from "PotatoEngine/src/materials";
 import { SHADER_PROGRAM_PHONG } from "../../setup/programs";
 
-export const TEAPOT_TEXTURE = "TEAPOT_TEXTURE";
+export const TEAPOT_TEXTURE_BLUE = "TEAPOT_TEXTURE_BLUE";
+export const TEAPOT_TEXTURE_BLUE_ADJUSTED = "TEAPOT_TEXTURE_BLUE_ADJUSTED";
+
 export const TEAPOT_MATERIAL_CERAMIC = "TEAPOT_MATERIAL_CERAMIC";
+export const TEAPOT_MATERIAL_PATTERN_ADJUSTED = "TEAPOT_MATERIAL_PATTERN";
 export const TEAPOT_MATERIAL_PATTERN = "TEAPOT_MATERIAL_PATTERN";
 
 /**
@@ -11,10 +13,11 @@ export const TEAPOT_MATERIAL_PATTERN = "TEAPOT_MATERIAL_PATTERN";
  * @param {Scene} scene
  */
 export function addTexturesTeapot(scene) {
-  //   scene.createTexture(
-  //     TEAPOT_TEXTURE,
-  //     "./public/pirate/wave_displacement2.png",
-  //   );
+  scene.createTexture(TEAPOT_TEXTURE_BLUE, "./public/teapot/blue_flowers.jpg");
+  scene.createTexture(
+    TEAPOT_TEXTURE_BLUE_ADJUSTED,
+    "./public/teapot/teapot_porcelain_baked_large.png",
+  );
 }
 
 /**
@@ -33,11 +36,27 @@ export function addMaterialsTeapot(scene) {
     SHADER_PROGRAM_PHONG,
   );
 
-  // texture phong mat
-  //   const teapot = new TexturedMaterial(TEAPOT_MATERIAL_PATTERN, {
-  //     [TexturedMaterial.TEXTURE_TYPE_ALBEDO]: {
-  //       textureLabel: TEAPOT_TEXTURE,
-  //     },
-  //   });
-  //   scene.addMaterial(teapot, SHADER_PROGRAM_WATER);
+  scene.addMaterial(
+    new TexturedMaterial(TEAPOT_MATERIAL_PATTERN_ADJUSTED, {
+      [TexturedMaterial.TEXTURE_TYPE_ALBEDO]: {
+        textureLabel: TEAPOT_TEXTURE_BLUE_ADJUSTED,
+        extraUniforms: {
+          [TexturedMaterial.U_TILE]: [1, 1],
+        },
+      },
+    }),
+    SHADER_PROGRAM_PHONG,
+  );
+
+  scene.addMaterial(
+    new TexturedMaterial(TEAPOT_MATERIAL_PATTERN, {
+      [TexturedMaterial.TEXTURE_TYPE_ALBEDO]: {
+        textureLabel: TEAPOT_TEXTURE_BLUE,
+        extraUniforms: {
+          [TexturedMaterial.U_TILE]: [0.4, 0.4],
+        },
+      },
+    }),
+    SHADER_PROGRAM_PHONG,
+  );
 }
