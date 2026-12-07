@@ -33,15 +33,6 @@ const MENU_ITEMS = [
     gameId: SCENE_PIRATE,
     selected: true,
   },
-  /*{
-    title: "Jellyous",
-    subtitle: "......",
-    difficulty: "Hard",
-    number: "02",
-    id: SCENE_STAGE,
-    gameId: SCENE_STAGE,
-    selected: false,
-  },*/
   {
     title: "Madrone",
     subtitle: "Beautiful Modern Flow",
@@ -67,6 +58,15 @@ const MENU_ITEMS = [
     number: "04",
     id: SCENE_TEAPOT_VOID_PREVIEW,
     gameId: SCENE_TEAPOT_VOID,
+  },
+  {
+    title: "Jellyous",
+    subtitle: "......",
+    difficulty: "Hard",
+    number: "05",
+    id: SCENE_STAGE,
+    gameId: SCENE_STAGE,
+    selected: false,
   },
 ];
 
