@@ -75,9 +75,9 @@ export class PoseLiveCanvas extends PoseCanvas {
     constructor(canvasId, videoId, srcObject) {
         super(canvasId, videoId)
 
-        if (!(srcObject instanceof MediaStream)) {
-            throw new Error("No MediaStream available.")
-        }
+        // if (!(srcObject instanceof MediaStream)) {
+        //     throw new Error("No MediaStream available.")
+        // }
 
         this.video.autoplay = true
         this.video.muted = true
@@ -86,7 +86,9 @@ export class PoseLiveCanvas extends PoseCanvas {
             this.video.play()
         }
 
-        this.setSrcObject(srcObject)
+        if (srcObject) {
+            this.setSrcObject(srcObject)
+        }
 
         this.poseEstimator = new PoseEstimator()
         this.poseEstimator.load().then(() => {
