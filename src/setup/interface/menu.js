@@ -61,7 +61,7 @@ const MENU_ITEMS = [
   },
   {
     title: "Jellyous",
-    subtitle: "......",
+    subtitle: "for the fans",
     difficulty: "Hard",
     number: "05",
     id: SCENE_STAGE,
