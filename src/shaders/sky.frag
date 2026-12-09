@@ -671,7 +671,10 @@ vec4 sky(Ray ray) {
       rb+=rb;
       oh+=oh;
       vec2 rsuv = rotate2d(suv,rb,vec2(oh));      
-      vec2 resol = vec2(rsuv.x*u_skyVec0.y*.8,rsuv.y*u_skyVec1.y*.8);
+      float hl = u_skyVec0.y == 0.0 ? 1.0 : u_skyVec0.y;   // hands start at exactly 0 before a game has happened so it needs to check for it beecause it causes bad design
+      float hr = u_skyVec1.y == 0.0 ? 1.0 : u_skyVec1.y;
+      vec2 resol = vec2(rsuv.x*hl*.8,rsuv.y*hr*.8);
+      //vec2 resol = vec2(rsuv.x*u_skyVec0.y*.8,rsuv.y*u_skyVec1.y*.8);   //it was 0 initially and was just one pixel color flashing
       float stripesr = 1.0-(Osc(resol, rs, vec2(0.0)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.0)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
       float stripesg = 1.0-(Osc(resol, rs, vec2(0.2)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.2)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
       float stripesb = 1.0-(Osc(resol, rs, vec2(0.4)*cd, bass*.1, vec2(highs), k, 0.48, 0.51)*Osc(resol, rs, vec2(0.4)*cd, 1.57+highs*.1, vec2(highs), k, 0.48, 0.51));  
