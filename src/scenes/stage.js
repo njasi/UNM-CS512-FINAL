@@ -77,6 +77,8 @@ export function registerSceneStage(scene) {
       if(scene.scoreKeeper) {
         scene.scoreKeeper.stop()
       }
+      scene.getRenderPass(RENDER_PASS_SKY).enabled = true
+      scene.camera.fov = 0.6
     },
     onEnter:(scene)=>{onEnter(scene, "game")},
     update,
@@ -97,6 +99,10 @@ export function registerSceneStage(scene) {
       lights: buildSceneLights(),
     }),
     onEnter:(scene)=>{onEnter(scene, "preview")},
+    onExit:(scene)=>{
+      scene.getRenderPass(RENDER_PASS_SKY).enabled = true
+      scene.camera.fov = 0.6
+    },
     update,
     passes: {
       [RENDER_PASS_BASIC]: false,
