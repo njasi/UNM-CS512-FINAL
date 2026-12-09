@@ -47,7 +47,7 @@ export function registerSceneCollide(scene) {
   const composite = addCollideCompositePass(scene, {
     splitAngle: 0,
     splitSpeed: 0.25,
-    fadeRatio: 0.85,
+    fadeRatio: 0.65,
   });
   const pipeline = makeComparisonPipeline(scene, composite);
 
@@ -176,7 +176,7 @@ function addMaterials(scene) {
       ks: [1, 1, 1],
       specularExp: 96,
       refractiveIndex: 1,
-      reflectivity: 0.82,
+      // reflectivity: 0.82,
     }),
   );
   addRayMaterial(new RayMaterial(MAT_LIGHT, { ka: [1, 1, 1] }));
