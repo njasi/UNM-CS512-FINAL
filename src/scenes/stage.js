@@ -16,6 +16,7 @@ import {
 } from "PotatoEngine/src/renderers";
 
 export const SCENE_STAGE = "SCENE_STAGE";
+export const SCENE_STAGE_PREVIEW = "SCENE_STAGE_PREVIEW"
 export const RAY_MAT_GLASS = "RAY_MAT_GLASS";
 export const RAY_MAT_SPOTLIGHT = "RAY_MAT_SPOTLIGHT";
 export const RAY_MAT_DANCER = "RAY_MAT_DANCER";
@@ -31,7 +32,7 @@ const SPOTLIGHT_COLOR = [1, 1, 1];
 const LIGHT_STICK_COUNT = 24;
 const LIGHT_STICK_POWER = 0.12;
 
-let dancer;
+let actors = {};
 let glassBall;
 let spotlightMaterial;
 const sticks = [];
@@ -69,10 +70,33 @@ export function registerSceneStage(scene) {
     rotationX: 0,
     rotationY: 0,
     setup: () => ({
-      objects: buildSceneObjects(),
+      objects: buildSceneObjects("game"),
       lights: buildSceneLights(),
     }),
-    onEnter,
+    onExit:(scene)=>{
+      if(scene.scoreKeeper) {
+        scene.scoreKeeper.stop()
+      }
+    },
+    onEnter:(scene)=>{onEnter(scene, "game")},
+    update,
+    passes: {
+      [RENDER_PASS_BASIC]: false,
+      [RENDER_PASS_TRANSPARENT]: false,
+      [RayRenderPass.RENDER_PASS_RAY]: true,
+      [RENDER_PASS_SKY]: false,
+    },
+  });
+
+  scene.registerSceneState(SCENE_STAGE_PREVIEW, {
+    background: rgba(0, 0, 0, 1),
+    rotationX: 0,
+    rotationY: 0,
+    setup: () => ({
+      objects: buildSceneObjects("preview"),
+      lights: buildSceneLights(),
+    }),
+    onEnter:(scene)=>{onEnter(scene, "preview")},
     update,
     passes: {
       [RENDER_PASS_BASIC]: false,
@@ -144,7 +168,7 @@ export function registerSceneStage(scene) {
  *
  * NOTE: in a ray traced scene, lights are also objects
  */
-function buildSceneObjects() {
+function buildSceneObjects(mode) {
   const passes = [RayRenderPass.RENDER_PASS_RAY];
   const entries = [];
 
@@ -260,16 +284,16 @@ function buildSceneObjects() {
     sticks.push({ obj, baseY: p[1], phase: Math.random() * 6.28 });
   }
 
-  dancer = buildCylinderDancer({
+  actors[mode] = buildCylinderDancer({
     ray: true,
     programLabel: SHADER_PROGRAM_RAY,
     materialIndex: -2,
     materialLabel: RAY_MAT_GLASS,
   });
-  dancer.torso.position = [0, 0, -5];
-  dancer.torso.scale = [0.25, 0.25, 0.25];
+  actors[mode].torso.position = [0, 0, -5];
+  actors[mode].torso.scale = [0.25, 0.25, 0.25];
   entries.push({
-    object: dancer.torso,
+    object: actors[mode].torso,
     programLabel: SHADER_PROGRAM_RAY,
     materialLabel: RAY_MAT_GLASS,
     options: { addChildren: true },
@@ -289,13 +313,19 @@ function buildSceneLights() {
  * function to run when we enter this scene
  * @param {Scene} scene
  */
-function onEnter(scene) {
-  if (scene.userPoseCanvas) {
-    scene.userPoseCanvas.dancer = dancer;
-  }
-  if (scene.scoreKeeper) {
-    scene.scoreKeeper.reset();
-    scene.scoreKeeper.start();
+function onEnter(scene, mode) {
+  if(scene.userPoseCanvas )
+  if(mode === "preview") {
+    if (scene.videoPoseCanvas && scene.userPoseCanvas) {
+      scene.userPoseCanvas.dancer = undefined
+      scene.videoPoseCanvas.dancer = actors["preview"];
+    }
+  } else {
+    if (scene.videoPoseCanvas && scene.userPoseCanvas && scene.scoreKeeper) {
+      scene.videoPoseCanvas.resetDancer();
+      scene.userPoseCanvas.dancer = actors["game"];
+      scene.scoreKeeper.start()
+    }
   }
 
   scene.camera.x = -2;
