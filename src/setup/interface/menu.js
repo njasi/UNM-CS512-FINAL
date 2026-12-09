@@ -5,6 +5,7 @@ import {
   SCENE_SIMPLE,
   SCENE_SIMPLE_PREVIEW,
   SCENE_STAGE,
+  SCENE_STAGE_PREVIEW
 } from "../../scenes";
 import {
   SCENE_TEAPOT_VOID,
@@ -62,10 +63,10 @@ const MENU_ITEMS = [
   },
   {
     title: "Jellyous",
-    subtitle: "......",
+    subtitle: "for the fans",
     difficulty: "Hard",
     number: "05",
-    id: SCENE_STAGE,
+    id: SCENE_STAGE_PREVIEW,
     gameId: SCENE_STAGE,
     selected: false,
   },
