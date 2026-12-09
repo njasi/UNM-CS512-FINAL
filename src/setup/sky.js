@@ -20,6 +20,8 @@ function skyForScene(name) {
         case "SCENE_TEAPOT_VOID_PREVIEW": return 1
         case "SCENE_COLLIDE":         return 1
         case "SCENE_COLLIDE_PREVIEW": return 1
+        case "SCENE_BOBCAT_PREVIEW":      return 2
+        case "SCENE_BOBCAT":              return 2
         default:                     return 0
     }
 }

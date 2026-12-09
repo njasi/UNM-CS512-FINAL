@@ -46,6 +46,7 @@ const { rgba } = require("PotatoEngine/src/util/color");
 const { registerSceneTeapot } = require("./scenes/teapot");
 const { addCollideCompositePass } = require("./scenes/collide/composite");
 const { registerSceneCollide } = require("./scenes/collide");
+const { registerSceneBobcat } = require("./scenes/bobcat");
 
 const scene = new Scene("glcanvas");
 scene.camera.fov = 0.6;
@@ -75,6 +76,7 @@ function registerScenes() {
   registerSceneTV(scene);
   registerSceneModern(scene);
   registerSceneCollide(scene);
+  registerSceneBobcat(scene);
 }
 
 const demoWrapper = document.getElementById("canvas-wrapper");

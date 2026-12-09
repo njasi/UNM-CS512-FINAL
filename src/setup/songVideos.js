@@ -15,7 +15,9 @@ const SONG_VIDEOS = {
     SCENE_COLLIDE:              "./src/dancer/savedDances/MC.mp4",
     SCENE_COLLIDE_PREVIEW:      "./src/dancer/savedDances/MC.mp4",
     SCENE_STAGE:                "./src/dancer/savedDances/jellyous.mp4",
-    SCENE_STAGE_PREVIEW:        "./src/dancer/savedDances/jellyous.mp4"
+    SCENE_STAGE_PREVIEW:        "./src/dancer/savedDances/jellyous.mp4",
+    SCENE_BOBCAT_PREVIEW:       "./src/dancer/savedDances/bobcat.mp4",
+    SCENE_BOBCAT:               "./src/dancer/savedDances/bobcat.mp4"
 }
 
 let currentScene
