@@ -73,7 +73,7 @@ const MENU_ITEMS = [
   {
     title: "Collide",
     subtitle: "When worlds collide",
-    difficulty: "???",
+    difficulty: "Medium",
     number: "06",
     id: SCENE_COLLIDE_PREVIEW,
     gameId: SCENE_COLLIDE,
