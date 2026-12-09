@@ -14,6 +14,7 @@ import {
 import { createAudioManager } from "./audio";
 import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
 import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
+import { SCENE_COLLIDE, SCENE_COLLIDE_PREVIEW } from "../../scenes/collide";
 
 const MENU_ITEMS = [
   {
@@ -67,6 +68,15 @@ const MENU_ITEMS = [
     number: "05",
     id: SCENE_STAGE_PREVIEW,
     gameId: SCENE_STAGE,
+    selected: false,
+  },
+  {
+    title: "Collide",
+    subtitle: "When worlds collide",
+    difficulty: "Medium",
+    number: "06",
+    id: SCENE_COLLIDE_PREVIEW,
+    gameId: SCENE_COLLIDE,
     selected: false,
   },
 ];

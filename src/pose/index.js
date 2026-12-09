@@ -49,9 +49,13 @@ export function setupPoseEstimation(
         }
 
         let scoreKeeper = new ScoreKeeper()
-        let userPoseCanvas, videoPoseCanvas
-        videoPoseCanvas = new PoseVideoCanvas(inputCanvasId, inputVideoId)
+        let userPoseCanvas = new PoseLiveCanvas(userCanvasId, userVideoId)
+        let videoPoseCanvas = new PoseVideoCanvas(inputCanvasId, inputVideoId)
+
         videoPoseCanvas.onPoseChange = () => {
+            if (!userPoseCanvas.video.srcObject?.active) {
+                return;
+            }
             scoreKeeper.computeScore(
                 userPoseCanvas?.dancer,
                 videoPoseCanvas?.dancer
@@ -69,45 +73,28 @@ export function setupPoseEstimation(
             if (userPoseCanvas) userPoseCanvas.smoothing = val
             //if (videoPoseCanvas) videoPoseCanvas.smoothing = val
         }
-        camSelect.onchange = (event) => {
-            let deviceId = event?.target?.value
-            if (!navigator.mediaDevices?.getUserMedia) {
-                console.error(
-                    "Unable to access user video camera; getUserMedia() not supported."
-                )
-            } else {
-                navigator.mediaDevices
-                    .getUserMedia({
-                        video: {
-                            deviceId: {
-                                exact: deviceId
-                            },
-                            resizeMode: { exact: "none" },
-                            facingMode: "environment"
-                        },
-                        audio: false
-                    })
-                    .then((srcObject) => {
-                        if (!userPoseCanvas) {
-                            userPoseCanvas = new PoseLiveCanvas(
-                                userCanvasId,
-                                userVideoId,
-                                srcObject
-                            )
-                            resolve({
-                                scoreKeeper,
-                                userPoseCanvas,
-                                videoPoseCanvas
-                            })
-                        } else {
-                            userPoseCanvas.setSrcObject(srcObject)
-                        }
-                    })
-                    .catch((err) => {
-                        console.log(err)
-                    })
+        camSelect.onchange = async (event) => {
+            const deviceId = event?.target?.value
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: deviceId
+                        ? { deviceId: { exact: deviceId } }
+                        : true,
+                    audio: false
+                })
+
+                userPoseCanvas.setSrcObject(stream)
+            } catch (err) {
+                console.warn("Webcam unavailable:", err)
             }
         }
         camSelect.onchange()
+
+        resolve({
+            scoreKeeper,
+            userPoseCanvas,
+            videoPoseCanvas
+        })
     })
 }

@@ -607,7 +607,7 @@ vec4 sky(Ray ray) {
       // orb direction from the camera: x = right, y = up, -z = straight ahead
       // (0.26, 0.27, -1.0) = top right of the starting view, same spot as Fuse's (0.76, 0.23)
       // bigger x/y moves it further out; if your camera starts facing +Z, flip the signs of x and z
-      vec3 orbDir = normalize(vec3(0.50, 0.33, -1.0));
+      vec3 orbDir = normalize(vec3(0.50, 0.1, -1.0));
       float orbScale = 0.35;  // overall orb size: lower = farther away (1.0 = Fuse size, was 0.7)
 
       // Fuse gradient noise
@@ -645,8 +645,8 @@ vec4 sky(Ray ray) {
       float a = clamp(gn[0], 0.0, 1.0);
       float m = a * step(r, 0.17);
       vec3 rainbow = palette(a, PAL0);   // RAINBOW PALETTE: swap PAL0 for PAL1..PAL6
-      float starLine = 0.5;    // STAR CUTOFF HEIGHT: 0.5 = horizon, 0.6 = about 18 degrees up, 1.0 = straight up
-      float starSoft = 0.02;   // STAR EDGE SOFTNESS: smaller = sharper
+      float starLine = 0.4;    // STAR CUTOFF HEIGHT: 0.5 = horizon, 0.6 = about 18 degrees up, 1.0 = straight up
+      float starSoft = 0.03;   // STAR EDGE SOFTNESS: smaller = sharper
       float skyMask = smoothstep(starLine - starSoft, starLine + starSoft, 1.0 - tc.y);
       vec3 stars = (rainbow * m + m) * skyMask;
       vec3 skyBlue = vec3(0.005,0.005,0.02);//*(1.0-skyMask);//reverse the skymask ans 
