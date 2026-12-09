@@ -15,6 +15,7 @@ import { createAudioManager } from "./audio";
 import { SCENE_MODERN, SCENE_MODERN_PREVIEW } from "../../scenes/modern";
 import { SCENE_TV, SCENE_TV_PREVIEW } from "../../scenes/tv";
 import { SCENE_COLLIDE, SCENE_COLLIDE_PREVIEW } from "../../scenes/collide";
+import { SCENE_BOBCAT, SCENE_BOBCAT_PREVIEW } from "../../scenes/bobcat";
 
 const MENU_ITEMS = [
   {
@@ -79,7 +80,17 @@ const MENU_ITEMS = [
     gameId: SCENE_COLLIDE,
     selected: false,
   },
+  {
+    title: "Bobcat",
+    subtitle: "We Don't Give A....",
+    difficulty: "Easy",
+    number: "07",
+    id: SCENE_BOBCAT_PREVIEW,
+    gameId: SCENE_BOBCAT,
+    selected: false,
+  },
 ];
+
 
 const audioControl = createAudioManager(document.getElementById("video2"), {
   initialVolume: 1.0,
