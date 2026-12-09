@@ -102,10 +102,6 @@ function onEnter(scene) {
     scene.scoreKeeper.start()
   }
 
-  if(scene.scoreKeeper) {
-    scene.scoreKeeper.start()
-  }
-
   scene.camera.x = 0;
   scene.camera.y = -3;
   scene.camera.z = -35;

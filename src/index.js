@@ -15,27 +15,37 @@ const { addMaterials } = require("./setup/materials");
 const { addTextures } = require("./setup/textures");
 const { initSceneObjects } = require("./objects");
 const {
-    addPrograms,
-    SHADER_PROGRAM_RAY,
-    SHADER_PROGRAM_PHONG
-} = require("./setup/programs")
+  addPrograms,
+  SHADER_PROGRAM_RAY,
+  SHADER_PROGRAM_PHONG,
+} = require("./setup/programs");
 
-const { cacheOBJ } = require("PotatoEngine/src/objects/loaders")
-const { setupPoseEstimation } = require("./pose")
-const { registerSceneSimple, SCENE_SIMPLE, registerSceneStage } = require("./scenes")
-const { addSky, updateSky } = require("./setup/sky")
-const { updateSongVideo } = require("./setup/songVideos")
+const { cacheOBJ } = require("PotatoEngine/src/objects/loaders");
+const { setupPoseEstimation } = require("./pose");
+const {
+  registerSceneSimple,
+  SCENE_SIMPLE,
+  registerSceneStage,
+} = require("./scenes");
+const { addSky, updateSky } = require("./setup/sky");
+const { updateSongVideo } = require("./setup/songVideos");
 const {
   SCENE_PIRATE,
   registerScenePirate,
   SCENE_PIRATE_PREVIEW,
 } = require("./scenes/pirate");
-const { registerSceneTV } = require("./scenes/tv")
-const { registerSceneModern } = require("./scenes/modern")
+const { registerSceneTV } = require("./scenes/tv");
+const { registerSceneModern } = require("./scenes/modern");
 const { setupInputControls } = require("./setup/interface");
-const { hideShadow, setInterpolatedInnerShadow, updateWebcamAspect } = require("./util");
+const {
+  hideShadow,
+  setInterpolatedInnerShadow,
+  updateWebcamAspect,
+} = require("./util");
 const { rgba } = require("PotatoEngine/src/util/color");
 const { registerSceneTeapot } = require("./scenes/teapot");
+const { addCollideCompositePass } = require("./scenes/collide/composite");
+const { registerSceneCollide } = require("./scenes/collide");
 
 const scene = new Scene("glcanvas");
 scene.camera.fov = 0.6;
@@ -61,9 +71,10 @@ function registerScenes() {
   registerSceneSimple(scene);
   registerScenePirate(scene);
   registerSceneTeapot(scene);
-  registerSceneStage(scene)
-  registerSceneTV(scene)
-  registerSceneModern(scene)
+  registerSceneStage(scene);
+  registerSceneTV(scene);
+  registerSceneModern(scene);
+  registerSceneCollide(scene);
 }
 
 const demoWrapper = document.getElementById("canvas-wrapper");
@@ -75,14 +86,14 @@ function updateScene(dt) {
   requestAnimationFrame(scene.render);
 
   if (scene.state === "GAME") {
-    const score = scene.scoreKeeper.totalScore
+    const score = scene.scoreKeeper.totalScore;
 
     setInterpolatedInnerShadow(demoWrapper, score, [255, 0, 0], [0, 0, 255], {
       blur: 200,
       spread: -1,
     });
   } else {
-    hideShadow(demoWrapper)
+    hideShadow(demoWrapper);
   }
 
   syncProperties();
@@ -155,6 +166,7 @@ async function main() {
   RayRenderPass.add(scene, SHADER_PROGRAM_RAY);
   addBasicRenderPass(scene);
   addSky(scene, "video2");
+  // collide pass added in the register function for its scene
 
   addMaterials(scene);
   addTextures(scene);
