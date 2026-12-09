@@ -176,7 +176,7 @@ function addMaterials(scene) {
       ks: [1, 1, 1],
       specularExp: 96,
       refractiveIndex: 1,
-      reflectivity: 0.82,
+      reflectivity: 0,
     }),
   );
   addRayMaterial(new RayMaterial(MAT_LIGHT, { ka: [1, 1, 1] }));
